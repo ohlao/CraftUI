@@ -160,3 +160,11 @@
 :where(.ui-theme[data-ui-motion="none"], [data-ui-motion="none"]) .ui-stagger-in > * {
   animation: none;
 }
+
+/* Wave 3 Panel variants & paddings */
+.ui-panel[data-variant="outline"] { box-shadow: none; background: var(--ui-surface); }
+.ui-panel[data-variant="soft"] { background: var(--ui-soft); border-color: transparent; box-shadow: none; }
+.ui-panel[data-variant="ghost"] { background: transparent; border-color: transparent; box-shadow: none; }
+.ui-panel[data-padding="none"] .ui-panel-body { padding: 0; }
+.ui-panel[data-padding="sm"] { padding: var(--ui-space-3); }
+.ui-panel[data-padding="lg"] { padding: var(--ui-space-6); }

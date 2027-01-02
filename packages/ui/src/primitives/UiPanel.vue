@@ -7,12 +7,20 @@ withDefaults(
     color?: CategoryColor;
     /** Visual weight rung: panel (default), raised, or the inverse anchor. One anchor per view. */
     emphasis?: "default" | "raised" | "inverse";
+    variant?: "elevated" | "outline" | "soft" | "ghost";
+    padding?: "none" | "sm" | "md" | "lg";
   }>(),
-  { emphasis: "default" },
+  { emphasis: "default", variant: "elevated", padding: "md" },
 );
 </script>
 <template>
-  <section class="ui-panel" :data-ui-color="color" :data-emphasis="emphasis">
+  <section
+    class="ui-panel"
+    :data-ui-color="color"
+    :data-emphasis="emphasis"
+    :data-variant="variant !== 'elevated' ? variant : undefined"
+    :data-padding="padding !== 'md' ? padding : undefined"
+  >
     <header v-if="title || $slots.actions" class="ui-panel-header">
       <div>
         <h3 v-if="title">{{ title }}</h3>

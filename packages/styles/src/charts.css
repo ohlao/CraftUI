@@ -536,3 +536,10 @@ html[data-ui-motion="none"] .ui-split-arc-fill,html[data-ui-motion="none"] .ui-f
 .ui-funnel-val{font-size:var(--ui-font-caption);font-weight:600}
 .ui-funnel-rate{display:inline-flex;align-items:center;padding:var(--ui-space-05) var(--ui-space-15);border-radius:var(--ui-radius-pill);background:var(--ui-soft);color:var(--ui-muted);font-size:var(--ui-font-micro);font-weight:600;line-height:1.1}
 @media (max-width:480px){.ui-funnel-row{grid-template-columns:minmax(48px,auto) minmax(72px,1fr) minmax(76px,auto);gap:var(--ui-space-15)}}
+
+/* Wave 3 Chart unified chrome/size/legend switches */
+:is(.ui-trend,.ui-mbar)[data-chrome="card"]{padding:var(--ui-space-4);border:1px solid var(--ui-border);border-radius:var(--ui-panel-radius);background:var(--ui-surface);box-shadow:var(--ui-shadow-sm)}
+:is(.ui-trend,.ui-mbar)[data-chrome="embedded"]{padding:0;border:0;background:transparent}
+:is(.ui-trend,.ui-mbar)[data-legend="none"] .ui-viz-legend{display:none}
+:is(.ui-trend,.ui-mbar)[data-legend="bottom"]{display:flex;flex-direction:column}
+:is(.ui-trend,.ui-mbar)[data-legend="bottom"] :is(.ui-viz-head,.ui-viz-legend){order:2}

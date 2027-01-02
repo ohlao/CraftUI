@@ -16,6 +16,9 @@ const props = withDefaults(
     centerSub?: string;
     formatValue?: (val: number) => string;
     feel?: KineticFeel;
+    chrome?: "card" | "bare" | "embedded";
+    size?: "sm" | "md" | "lg";
+    legend?: "top" | "bottom" | "inline" | "none";
     emptyText?: string;
   }>(),
   {
@@ -39,7 +42,14 @@ const shownSub = computed(() =>
 </script>
 
 <template>
-  <div class="ui-kring" :data-feel="feel" @pointerleave="activeId = null">
+  <div
+    class="ui-kring"
+    :data-feel="feel"
+    :data-chrome="chrome && chrome !== 'bare' ? chrome : undefined"
+    :data-size="size && size !== 'md' ? size : undefined"
+    :data-legend="legend && legend !== 'bottom' ? legend : undefined"
+    @pointerleave="activeId = null"
+  >
     <div v-if="layout.total <= 0" style="width: 100%; padding: var(--ui-space-6) 0; text-align: center; font-size: var(--ui-font-caption); color: var(--ui-muted)">
       {{ emptyText }}
     </div>

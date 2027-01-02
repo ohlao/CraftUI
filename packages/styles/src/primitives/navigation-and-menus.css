@@ -595,3 +595,14 @@
   animation: ui-sheet-bottom var(--ui-fast) var(--ui-ease-in, ease-in) reverse forwards;
   pointer-events: none;
 }
+.ui-menu[data-density="compact"] { padding: var(--ui-space-1); }
+.ui-menu[data-density="compact"] .ui-menu-item {
+  min-height: var(--ui-control-sm, 32px);
+  padding: var(--ui-space-1) var(--ui-space-25);
+  font-size: var(--ui-font-caption);
+}
+.ui-menu[data-surface="glass"] {
+  background: color-mix(in srgb, var(--ui-raised) 76%, transparent);
+  -webkit-backdrop-filter: blur(var(--ui-blur-md));
+  backdrop-filter: blur(var(--ui-blur-md));
+}

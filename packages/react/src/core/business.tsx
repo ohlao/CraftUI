@@ -42,7 +42,8 @@ export interface UiStatCardProps {
   hint?: string;
   loading?: boolean;
   emphasis?: "default" | "primary" | "inverse";
-  variant?: "card" | "strip";
+  variant?: "card" | "strip" | "kpi" | "quota" | "spark" | "hero";
+  container?: "card" | "embedded";
   sparkline?: ReadonlyArray<number>;
   sparkVariant?: "area" | "dots" | "ticks";
   sparkFocusRange?: readonly [number, number];
@@ -69,6 +70,7 @@ export function UiStatCard({
   loading = false,
   emphasis = "default",
   variant = "card",
+  container = "card",
   sparkline,
   sparkVariant = "area",
   sparkFocusRange,
@@ -136,6 +138,7 @@ export function UiStatCard({
       className={classes("ui-stat-card", className)}
       data-emphasis={emphasis}
       data-variant={variant}
+      data-container={container !== "card" ? container : undefined}
       data-status={resolvedStatus}
       data-ui-color={color}
       aria-busy={loading || undefined}
@@ -296,6 +299,8 @@ export interface UiFilterBarProps {
   moreLabel?: string;
   clearLabel?: string;
   label?: string;
+  variant?: "toolbar" | "inline" | "pills" | "embedded";
+  density?: "compact" | "comfortable";
   tabs?: ReactNode;
   filters?: ReactNode;
   more?: ReactNode;
@@ -318,6 +323,8 @@ export function UiFilterBar({
   moreLabel = "筛选",
   clearLabel = "清空",
   label = "筛选",
+  variant = "toolbar",
+  density = "comfortable",
   tabs,
   filters,
   more,
@@ -338,7 +345,12 @@ export function UiFilterBar({
   }
 
   return (
-    <section className={classes("ui-filter-bar", className)} aria-label={label}>
+    <section
+      className={classes("ui-filter-bar", className)}
+      data-variant={variant !== "toolbar" ? variant : undefined}
+      data-density={density !== "comfortable" ? density : undefined}
+      aria-label={label}
+    >
       {tabs ? <div className="ui-filter-tabs">{tabs}</div> : null}
       <div className="ui-filter-row">
         <div className="ui-filter-search">
@@ -949,6 +961,9 @@ export interface ChartLegendItem {
 export interface UiChartCardProps {
   title: string;
   subtitle?: string;
+  chrome?: "card" | "bare" | "embedded";
+  size?: "sm" | "md" | "lg";
+  legendPosition?: "top" | "bottom" | "inline" | "none";
   loading?: boolean;
   empty?: boolean;
   emptyTitle?: string;
@@ -966,6 +981,9 @@ export interface UiChartCardProps {
 export function UiChartCard({
   title,
   subtitle,
+  chrome = "card",
+  size = "md",
+  legendPosition = "bottom",
   loading = false,
   empty = false,
   emptyTitle = "暂无数据",
@@ -982,6 +1000,9 @@ export function UiChartCard({
   return (
     <section
       className={classes("ui-chart-card", className)}
+      data-chrome={chrome !== "card" ? chrome : undefined}
+      data-size={size !== "md" ? size : undefined}
+      data-legend-position={legendPosition !== "bottom" ? legendPosition : undefined}
       aria-label={title}
       aria-busy={loading || undefined}
     >

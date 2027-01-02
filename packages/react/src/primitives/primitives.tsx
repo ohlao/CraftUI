@@ -1029,6 +1029,8 @@ export interface UiPanelProps extends ComponentPropsWithoutRef<"section"> {
   color?: CategoryColor;
   /** Visual weight rung: panel (default), raised, or the inverse anchor. One anchor per view. */
   emphasis?: "default" | "raised" | "inverse";
+  variant?: "elevated" | "outline" | "soft" | "ghost";
+  padding?: "none" | "sm" | "md" | "lg";
   actions?: ReactNode;
 }
 
@@ -1037,6 +1039,8 @@ export function UiPanel({
   description,
   color,
   emphasis = "default",
+  variant = "elevated",
+  padding = "md",
   actions,
   className,
   children,
@@ -1048,6 +1052,8 @@ export function UiPanel({
       className={classes("ui-panel", className)}
       data-ui-color={color}
       data-emphasis={emphasis}
+      data-variant={variant !== "elevated" ? variant : undefined}
+      data-padding={padding !== "md" ? padding : undefined}
     >
       {(title || actions) && (
         <header className="ui-panel-header">
@@ -1067,6 +1073,7 @@ export interface UiAlertProps extends ComponentPropsWithoutRef<"div"> {
   title: string;
   description?: string;
   tone?: "neutral" | "info" | "success" | "warning" | "danger";
+  variant?: "soft" | "outline" | "solid" | "accent-bar" | "banner";
   live?: boolean;
   compact?: boolean;
   as?: "div" | "aside" | "section";
@@ -1077,6 +1084,7 @@ export function UiAlert({
   title,
   description,
   tone = "neutral",
+  variant = "soft",
   live = false,
   compact = false,
   as: Tag = "div",
@@ -1090,6 +1098,7 @@ export function UiAlert({
       {...props}
       className={classes("ui-alert", className)}
       data-tone={tone}
+      data-variant={variant !== "soft" ? variant : undefined}
       data-compact={compact ? "true" : undefined}
       role={live ? (tone === "danger" ? "alert" : "status") : undefined}
     >
@@ -1122,6 +1131,8 @@ export interface UiEmptyStateProps extends ComponentPropsWithoutRef<"div"> {
   title?: string;
   description?: string;
   illustration?: EmptyIllustration;
+  variant?: "page" | "card" | "inline";
+  size?: "sm" | "md" | "lg";
   compact?: boolean;
 }
 
@@ -1250,6 +1261,8 @@ export function UiEmptyState({
   title = "暂无内容",
   description = "",
   illustration = "none",
+  variant = "page",
+  size = "md",
   compact = false,
   className,
   children,
@@ -1260,6 +1273,8 @@ export function UiEmptyState({
       {...props}
       className={classes("ui-empty", className)}
       data-illustration={illustration !== "none" ? illustration : undefined}
+      data-variant={variant !== "page" ? variant : undefined}
+      data-size={size !== "md" ? size : undefined}
       data-compact={compact ? "true" : undefined}
     >
       {renderEmptyIllustration(illustration)}
@@ -1279,6 +1294,7 @@ export interface MetadataItem {
 export interface UiMetadataListProps extends ComponentPropsWithoutRef<"dl"> {
   items: ReadonlyArray<MetadataItem>;
   label: string;
+  variant?: "grid" | "striped" | "inline" | "compact";
   emptyText?: string;
   renderValue?: (item: MetadataItem) => ReactNode;
 }
@@ -1286,6 +1302,7 @@ export interface UiMetadataListProps extends ComponentPropsWithoutRef<"dl"> {
 export function UiMetadataList({
   items,
   label,
+  variant = "grid",
   emptyText = "未提供",
   renderValue,
   className,
@@ -1295,6 +1312,7 @@ export function UiMetadataList({
     <dl
       {...props}
       className={classes("ui-metadata-list", className)}
+      data-variant={variant !== "grid" ? variant : undefined}
       aria-label={label}
     >
       {items.map((item) => (

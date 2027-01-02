@@ -233,6 +233,22 @@
   background: var(--ui-surface);
   min-width: 0;
 }
+.ui-filter-bar[data-variant="embedded"],
+.ui-filter-bar[data-variant="inline"] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ui-filter-bar[data-variant="pills"] .ui-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-15);
+}
+.ui-filter-bar[data-density="compact"] {
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
 .ui-filter-tabs {
   display: flex;
   align-items: center;
@@ -577,6 +593,31 @@
   justify-content: space-between;
   gap: var(--ui-space-3);
 }
+
+/* Wave 3 StatCard & ChartCard variants/chrome */
+.ui-stat-card[data-container="embedded"] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: var(--ui-space-2) 0;
+}
+.ui-stat-card[data-variant="hero"] {
+  padding: var(--ui-space-5);
+  box-shadow: var(--ui-shadow-md);
+}
+.ui-stat-card[data-variant="quota"] { gap: var(--ui-space-25); }
+.ui-chart-card[data-chrome="bare"],
+.ui-chart-card[data-chrome="embedded"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+.ui-chart-card[data-size="sm"] { padding: var(--ui-space-3); gap: var(--ui-space-2); }
+.ui-chart-card[data-size="lg"] { padding: var(--ui-space-6); gap: var(--ui-space-4); }
+.ui-chart-card[data-legend-position="none"] .ui-chart-card-legend { display: none; }
+.ui-chart-card[data-legend-position="top"] .ui-chart-card-legend { order: -1; }
 
 .ui-kv-editor {
   display: grid;

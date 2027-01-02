@@ -603,3 +603,8 @@ box-shadow 180ms ease;}
 [data-ui-scrolling="true"] .ui-backdrop[data-kind="nebula"]:before,[data-ui-scrolling="true"] .ui-backdrop[data-kind="nebula"]:after,[data-ui-scrolling="true"] .ui-marquee-track,[data-ui-scrolling="true"] .ui-orbit-track,[data-ui-scrolling="true"] .ui-orbit-satellite>span,[data-ui-scrolling="true"] .ui-breath-strip::after{animation-play-state:paused;}
 @media (prefers-reduced-motion:reduce){.ui-liquid-btn-spinner,.ui-ripple-ring{animation:none;}
 .ui-coin-flip,.ui-magnetic-field-inner,.ui-slide-confirm-thumb,.ui-slide-confirm-fill,.ui-ribbed-refraction::after{transition:none;}}
+
+/* Wave 3 AuthLayout variants */
+.ui-auth-layout[data-variant="minimal"] .ui-auth-visual{display:none;}
+.ui-auth-layout[data-variant="minimal"] .ui-auth-layout-grid{grid-template-columns:minmax(0,420px);justify-content:center;}
+.ui-auth-layout[data-variant="glass-stage"] .ui-auth-form{background:color-mix(in srgb,var(--ui-surface) 78%,transparent);-webkit-backdrop-filter:blur(var(--ui-blur-md));backdrop-filter:blur(var(--ui-blur-md));border:1px solid var(--ui-border);border-radius:var(--ui-panel-radius);box-shadow:var(--ui-overlay-shadow);}

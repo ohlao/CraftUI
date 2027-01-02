@@ -1,8 +1,10 @@
 // Human-owned purpose/limits only. Exports and API types come from the built declarations.
 export const usage = Object.fromEntries(
   [
-    ["UiAppShell", "应用外壳：侧栏岛+顶栏+内容+移动底导航", "app shell 外壳 侧栏 顶栏 布局"],
-    ["UiTopbar", "顶栏：标题+搜索命令入口+右侧动作", "topbar 顶栏 搜索 命令"],
+    ["UiAppShell", "应用外壳：侧栏岛+顶栏+内容+移动底导航，支持 sidebar-fixed/top-nav/hybrid/desktop-inset", "app shell 外壳 侧栏 顶栏 布局"],
+    ["UiTopbar", "顶栏：标题+搜索命令入口+右侧动作，支持 solid/frosted/floating-pill/minimal", "topbar 顶栏 搜索 命令"],
+    ["UiList", "通用多风格列表组件：一套数据底座支持 stacked / inset-grouped / linear / card-grid / feed 五大风格与 3 级密度/容器", "list stacked inset-grouped linear card-grid feed 列表 分组列表 宫格 时间线 卡片列表"],
+    ["UiCollectionToolbar", "集合统一工具栏：搜索、筛选、计数、密度切换与表格/列表/宫格视图切换（对标 WordPress DataViews）", "collection toolbar dataviews view switcher 集合工具栏 视图切换 密度 表格列表切换"],
     ["UiUserMenu", "左下角头像收纳菜单", "user menu 头像 菜单 收纳 设置"],
     ["UiInstanceSwitcher", "实例切换器，含锁定态与状态点", "instance switcher 实例 切换 主站 副站"],
     ["UiIcon", "语义部件级动画导航图标（翻面/描出/翻页/星闪/指针扫/波形）", "icon 导航 图标 语义动画 micro-interaction"],

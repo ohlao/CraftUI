@@ -24,11 +24,13 @@ import {
   UiBreadcrumbs,
   UiButton,
   UiCheckbox,
+  UiCollectionToolbar,
   UiCombobox,
   UiContextMeter,
   UiCopyButton,
   UiCtaBand,
   UiDataTable,
+  UiList,
   UiDualCompare,
   UiDynamicIsland,
   UiElasticSlider,
@@ -268,6 +270,8 @@ const EXACT_HANDLED = new Set([
   "UiQrCode",
   "UiMetadataList",
   "UiDataTable",
+  "UiList",
+  "UiCollectionToolbar",
   "UiBentoGrid",
   "UiCtaBand",
   "UiPopover",
@@ -875,6 +879,20 @@ watchEffect(() => {
 
       <div v-else-if="item.name === 'UiDataTable'" class="catalog-preview-stack">
         <UiDataTable caption="组件概览" :columns="tableCols" :rows="tableRows" row-key="name" />
+      </div>
+
+      <div v-else-if="item.name === 'UiList'" class="catalog-preview-stack">
+        <UiList
+          variant="inset-grouped"
+          :items="[
+            { id: '1', code: 'OPS-01', group: '核心服务', title: '新加坡网关', subtitle: '运行正常 · 18ms', meta: '99.98%', statusTone: 'success' },
+            { id: '2', code: 'OPS-02', group: '核心服务', title: '东京节点', subtitle: '同步观察中', meta: '42ms', statusTone: 'warning' },
+          ]"
+        />
+      </div>
+
+      <div v-else-if="item.name === 'UiCollectionToolbar'" class="catalog-preview-stack">
+        <UiCollectionToolbar searchable :matched-count="12" :total-count="48" :views="['table', 'list', 'grid']" view="list" />
       </div>
 
       <div v-else-if="item.name === 'UiBentoGrid'" class="catalog-preview-stack">

@@ -117,7 +117,7 @@ export function resolveTokens({
   motion,
 } = {}) {
   if (!Object.hasOwn(definitions.skins, skin)) throw new TypeError('Unknown UI skin')
-  if (!['light', 'dark'].includes(mode) || !['comfortable', 'compact'].includes(density)) {
+  if (!['light', 'dark'].includes(mode) || !['comfortable', 'compact', 'spacious'].includes(density)) {
     throw new TypeError('Unknown UI mode or density')
   }
   const family = definitions.skins[skin]
@@ -138,7 +138,7 @@ export function resolveTokens({
     ...(mode === 'dark' ? definitions.dark : {}),
     ...family.base,
     ...(mode === 'dark' ? family.dark : {}),
-    ...(density === 'compact' ? definitions.compact : {}),
+    ...(density === 'compact' ? definitions.compact : density === 'spacious' && definitions.spacious ? definitions.spacious : {}),
     ...colors.base,
     ...(mode === 'dark' ? colors.dark : {}),
     ...categoryTokens[mode],

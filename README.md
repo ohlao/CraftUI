@@ -2,7 +2,7 @@
 
 **把好的设计做成资产，让人和 AI 都能直接使用。**
 
-跨项目可复用的 **Vue 3 与 React 18/19 分层设计系统与源码组件底座**（仓库 `ohlao/CraftUI` · 作用域 `@ai-design-system/*` · 基线 **`v27.102.3`** · MIT）。
+跨项目可复用的 **Vue 3 与 React 18/19 分层设计系统与源码组件底座**（仓库 `ohlao/CraftUI` · 作用域 `@ai-design-system/*` · 基线 **`v27.102.4`** · MIT）。
 
 [在线工坊](https://ohlao.github.io/CraftUI/) · [English](README.en.md) · [设计契约](DESIGN.md) · [组件索引](docs/components.md) · [接入指南](docs/integration.md) · [MCP 工具链](docs/mcp.md) · [llms.txt](llms.txt) · [更新日志](CHANGELOG.md)
 
@@ -12,11 +12,11 @@
 
 ---
 
-## 核心特性（`v27.102.3`）
+## 核心特性（`v27.102.4`）
 
 | 维度 | 现行规模与工程能力 |
 | --- | --- |
-| **核心聚焦：Core 30 + 4 套主风格** | 以 **30 个高频生产原语**（`@ai-design-system/{ui,react}/primitives`）和 **4 套主风格**（`paper` / `liquid` / `frost-gold` / `ink`）为默认主线；全库另含 Tier 2 工作台/AI 套件与 Tier 3 可选 Labs 积木（共 610 导出：`310 Vue 3 + 300 React 18/19`） |
+| **核心聚焦：Core 30 + 4 套主风格** | 以 **30 个高频生产原语**（`@ai-design-system/{ui,react}/primitives`）和 **4 套主风格**（`paper` / `liquid` / `frost-gold` / `ink`）为默认主线；全库另含 Tier 2 工作台/AI 套件与 Tier 3 可选 Labs 积木（共 614 导出：`312 Vue 3 + 302 React 18/19`） |
 | **双端浮层无头原语齐平** | Vue 3 浮层基于 `reka-ui`，React 18/19 核心浮层（`UiDialog` / `UiDrawer` / `UiPopover` / `UiPopconfirm` / `UiDropdownMenu` / `UiTooltip`）对齐官方 `@radix-ui/react-*` 原语，统一 WAI-ARIA 焦点陷阱、Esc 分层退出与视口防溢出定位 |
 | **L0–L4 五层无环架构** | [ARCHITECTURE-LAYERS.md](docs/ARCHITECTURE-LAYERS.md) 严守单向依赖：互斥 CSS 切片（`primitives.css` / `domain.css` / `micro.css`，兼容 `core.css`）+ 分层子路径（`./primitives` / `./domain` / `./charts` / `./kinetic` / `./ai` / `./effects`），由 `npm run check:layers` 持续守护 |
 | **独立零依赖 CLI 与原生 MCP** | 提供独立公开包 `@ohlao/craft-ui`（二进制命令 `craft-ui` / `craft-ui-mcp`，支持 `npx @ohlao/craft-ui brief/find/show/audit/optimize/mcp`）、`/llms.txt` 索引、单组件 Markdown 规格与 `$ai-design-system` 便携 Skill，并由 CI 同步运行单测 + Playwright 浏览器 E2E 门禁 |
@@ -33,8 +33,8 @@
 | **L1** | `@ai-design-system/styles` | Vue / React 共用样式真源：`primitives / domain / micro / core`、`languages/shared.css` + 12 套纯增量 `languages/<design>.css`、轻量 Tailwind v4 `layered-core.css` / 全量 `layered.css` 与 `ai / kinetic / effects / desktop-shell` | [styles README](packages/styles/README.md) |
 | **L1** | `@ai-design-system/effects` | 跨框架 SSR 安全纯函数引擎：图表与月历几何、离线二维码、`1.36×` 凸面折射贴图、弹簧微交互与 WebGL2 光学/粒子运行时 | [effects README](packages/effects/README.md) |
 | **L1** | `@ai-design-system/stream` | 框架无关 Fetch SSE 帧解析、任务日志会话客户端与可选 AG-UI 事件适配器，零外部依赖 | [stream README](packages/stream/README.md) |
-| **L2** | `@ai-design-system/ui` | **310** 个 Vue 3 生产组件（基于 Reka UI 与原生控件），按 `./primitives` / `./domain` / `./charts` / `./kinetic` / `./ai` / `./effects` / `./studio` 分层导出 | [ui README](packages/ui/README.md) |
-| **L2** | `@ai-design-system/react` | **300** 个 React 18/19 生产组件（仅依赖 `@radix-ui/react-slot`），与 Vue 保持同源子路径与 API 对齐 | [react README](packages/react/README.md) |
+| **L2** | `@ai-design-system/ui` | **312** 个 Vue 3 生产组件（基于 Reka UI 与原生控件），按 `./primitives` / `./domain` / `./charts` / `./kinetic` / `./ai` / `./effects` / `./studio` 分层导出 | [ui README](packages/ui/README.md) |
+| **L2** | `@ai-design-system/react` | **302** 个 React 18/19 生产组件（基于官方 `@radix-ui/react-*` 浮层原语），与 Vue 保持同源子路径与 API 对齐 | [react README](packages/react/README.md) |
 
 > 完整分层约束与下游适配（L3 主题适配层 / L4 业务视图层）边界见 [ARCHITECTURE-LAYERS.md](docs/ARCHITECTURE-LAYERS.md) 与 [architecture.md](docs/architecture.md)。
 

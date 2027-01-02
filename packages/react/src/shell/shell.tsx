@@ -27,6 +27,7 @@ export interface UiPageHeaderProps {
   title: string;
   eyebrow?: string;
   description?: string;
+  variant?: "standard" | "compact" | "split" | "hero";
   filters?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
@@ -46,6 +47,7 @@ export function UiPageHeader({
   title,
   eyebrow,
   description,
+  variant = "standard",
   filters,
   status,
   actions,
@@ -92,6 +94,7 @@ export function UiPageHeader({
     <header
       ref={headerRef}
       className={classes("ui-page-header", windowDrag && "ui-window-drag", className)}
+      data-variant={variant !== "standard" ? variant : undefined}
       data-sticky={sticky || autoHide ? "true" : undefined}
       data-frosted={frosted ? "true" : undefined}
       data-collapsible={collapsible ? "true" : undefined}

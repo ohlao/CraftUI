@@ -197,6 +197,8 @@ export interface UiDialogProps {
   preventClose?: boolean;
   onCloseRequest?: () => void;
   placement?: "center" | "right" | "bottom";
+  size?: "sm" | "md" | "lg" | "xl" | "full" | "wide";
+  variant?: "default" | "confirm" | "form" | "media" | "docked" | "floating" | "sheet";
   returnFocus?: HTMLElement | null;
   headerActions?: ReactNode;
   footer?: ReactNode;
@@ -215,6 +217,8 @@ export function UiDialog({
   preventClose = false,
   onCloseRequest,
   placement = "center",
+  size = "md",
+  variant = "default",
   returnFocus,
   headerActions,
   footer,
@@ -256,6 +260,8 @@ export function UiDialog({
           <Dialog.Content
             aria-describedby={description ? descriptionId : undefined}
             data-placement={placement}
+            data-size={size !== "md" ? size : undefined}
+            data-variant={variant !== "default" && variant !== "docked" ? variant : undefined}
             className={classes("ui-dialog", className)}
             onEscapeKeyDown={(event) => {
               if (preventClose) {
@@ -322,8 +328,10 @@ export interface DrawerPager {
   hasNext?: boolean;
 }
 
-export interface UiDrawerProps extends Omit<UiDialogProps, "placement"> {
+export interface UiDrawerProps extends Omit<UiDialogProps, "placement" | "size" | "variant"> {
   side?: "right" | "bottom";
+  size?: "sm" | "md" | "lg" | "wide";
+  variant?: "docked" | "floating" | "sheet";
   pager?: DrawerPager;
   onPrev?: () => void;
   onNext?: () => void;

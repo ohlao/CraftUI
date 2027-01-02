@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends Record<string, unknown>">
+<script setup lang="ts" generic="T extends object">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type CSSProperties } from "vue";
 import type { DataColumn, RowId, SortState } from "../core/types";
 import {
@@ -8,12 +8,16 @@ import {
   toggleSelection,
   paginationState,
 } from "../core/table-model";
-import UiTable from "./UiTable.vue";
+import UiTable, {
+  type UiTableVariant,
+  type UiTableContainer,
+  type UiTableDensity,
+} from "./UiTable.vue";
 import UiCheckbox from "../forms/UiCheckbox.vue";
 import UiInput from "../forms/UiInput.vue";
 import UiButton from "../primitives/UiButton.vue";
 import UiPopover from "../overlay/UiPopover.vue";
-import UiPagination from "../navigation/UiPagination.vue";
+import UiPagination, { type UiPaginationVariant } from "../navigation/UiPagination.vue";
 import UiAlert from "./UiAlert.vue";
 import UiSkeleton from "./UiSkeleton.vue";
 import UiEmptyState from "./UiEmptyState.vue";
@@ -21,8 +25,15 @@ const props = withDefaults(
   defineProps<{
     rows: readonly T[];
     columns: readonly DataColumn<T>[];
-    rowKey: keyof T & string;
-    caption: string;
+    rowKey: (keyof T & string) | ((row: T, index: number) => RowId);
+    caption?: string;
+    variant?: UiTableVariant;
+    container?: UiTableContainer;
+    density?: UiTableDensity;
+    striped?: boolean;
+    responsive?: "scroll" | "stack";
+    paginated?: boolean;
+    paginationVariant?: UiPaginationVariant;
     searchable?: boolean;
     selectable?: boolean;
     loading?: boolean;
@@ -39,7 +50,19 @@ const props = withDefaults(
     rowClickable?: boolean;
     activeRowId?: RowId | null;
   }>(),
-  { searchable: true, rowHeight: 48, overscan: 4 },
+  {
+    caption: "数据表格",
+    variant: "surface",
+    container: "card",
+    density: "comfortable",
+    striped: false,
+    responsive: "scroll",
+    paginated: true,
+    paginationVariant: "full",
+    searchable: true,
+    rowHeight: 48,
+    overscan: 4,
+  },
 );
 const query = defineModel<string>("query", { default: "" }),
   page = defineModel<number>("page", { default: 1 }),
@@ -217,8 +240,16 @@ function colStyle(column: DataColumn<T>): CSSProperties | undefined {
     minWidth: toSize(column.minWidth),
   };
 }
+function getRowId(row: T, index: number): RowId {
+  return typeof props.rowKey === "function"
+    ? props.rowKey(row, index)
+    : ((row as Record<string, unknown>)[props.rowKey] as RowId);
+}
+function getCellVal(row: T, key: string): unknown {
+  return (row as Record<string, unknown>)[key];
+}
 const rowIds = computed(() =>
-  visible.value.map((row) => row[props.rowKey] as RowId),
+  visible.value.map((row, idx) => getRowId(row, idx)),
 );
 const allChecked = computed<boolean | "indeterminate">(() => {
   const n = rowIds.value.filter((id) => selected.value.includes(id)).length;
@@ -242,6 +273,9 @@ function select(ids: RowId[], checked: boolean | "indeterminate") {
 <template>
   <section
     class="ui-data-table"
+    :data-variant="variant !== 'surface' ? variant : undefined"
+    :data-container="container !== 'card' ? container : undefined"
+    :data-density="density !== 'comfortable' ? density : undefined"
     :aria-label="caption"
     :aria-busy="loading || undefined"
   >
@@ -350,6 +384,11 @@ function select(ids: RowId[], checked: boolean | "indeterminate") {
     <UiTable
       ref="tableRef"
       :caption="caption"
+      :variant="variant"
+      :container="container"
+      :density="density"
+      :striped="striped"
+      :responsive="responsive"
       :sticky-header="stickyHeader || virtual"
       :max-height="maxHeight ?? (virtual ? 384 : undefined)"
       @scroll="onTableScroll"
@@ -413,10 +452,10 @@ function select(ids: RowId[], checked: boolean | "indeterminate") {
       </tr>
       <tr
         v-for="(row, rowIdx) in visible"
-        :key="row[rowKey] as RowId"
-        :data-selected="selected.includes(row[rowKey] as RowId) || undefined"
+        :key="getRowId(row, rowIdx)"
+        :data-selected="selected.includes(getRowId(row, rowIdx)) || undefined"
         :data-clickable="rowClickable || undefined"
-        :data-active="activeRowId != null && activeRowId === (row[rowKey] as RowId) ? 'true' : undefined"
+        :data-active="activeRowId != null && activeRowId === getRowId(row, rowIdx) ? 'true' : undefined"
         @click="onRowActivate($event, row, rowIdx)"
       >
         <td
@@ -425,29 +464,30 @@ function select(ids: RowId[], checked: boolean | "indeterminate") {
           :data-pinned="hasPinnedLeft ? 'left' : undefined"
         >
           <UiCheckbox
-            :model-value="selected.includes(row[rowKey] as RowId)"
-            :label="'选择 ' + String(row[rowKey])"
+            :model-value="selected.includes(getRowId(row, rowIdx))"
+            :label="'选择 ' + String(getRowId(row, rowIdx))"
             hide-label
-            @update:model-value="select([row[rowKey] as RowId], $event)"
+            @update:model-value="select([getRowId(row, rowIdx)], $event)"
           />
         </td>
         <td
           v-for="column in activeColumns"
           :key="column.key"
           :class="{ 'ui-number': column.numeric }"
+          :data-label="responsive === 'stack' ? column.label : undefined"
           :data-pinned="column.pinned || undefined"
           :style="colStyle(column)"
         >
           <slot
             :name="'cell-' + column.key"
             :row="row"
-            :value="row[column.key]"
+            :value="getCellVal(row, column.key)"
             >{{
-              row[column.key] == null
+              getCellVal(row, column.key) == null
                 ? "—"
                 : column.format
-                  ? column.format(row[column.key], row)
-                  : row[column.key]
+                  ? column.format(getCellVal(row, column.key), row)
+                  : getCellVal(row, column.key)
             }}</slot
           >
         </td>
@@ -484,10 +524,11 @@ function select(ids: RowId[], checked: boolean | "indeterminate") {
       </div>
     </aside
     ><UiPagination
-      v-if="!virtual"
+      v-if="!virtual && paginated"
       v-model="page"
       v-model:page-size="pageSize"
       :total="totalRows"
+      :variant="paginationVariant"
       :disabled="loading"
     />
   </section>

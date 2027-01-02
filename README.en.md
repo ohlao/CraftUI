@@ -2,7 +2,7 @@
 
 **Reusable design craft as verified code assets for humans and AI.**
 
-Cross-project **Vue 3 and React 18/19** layered design system and source component foundation (repo `ohlao/CraftUI` · scope `@ai-design-system/*` · baseline **`v27.102.3`** · MIT).
+Cross-project **Vue 3 and React 18/19** layered design system and source component foundation (repo `ohlao/CraftUI` · scope `@ai-design-system/*` · baseline **`v27.102.4`** · MIT).
 
 [Live Workshop](https://ohlao.github.io/CraftUI/) · [中文](README.md) · [Design Contract](DESIGN.md) · [Components](docs/components.md) · [Integration](docs/integration.md) · [MCP Guide](docs/mcp.md) · [llms.txt](llms.txt) · [Changelog](CHANGELOG.md)
 
@@ -12,11 +12,11 @@ Cross-project **Vue 3 and React 18/19** layered design system and source compone
 
 ---
 
-## Highlights (`v27.102.3`)
+## Highlights (`v27.102.4`)
 
 | Dimension | Verified Scale & Capabilities |
 | --- | --- |
-| **Core-First Focus: Core 30 + 4 Themes** | Start with **30 production primitives** (`@ai-design-system/{ui,react}/primitives`) and **4 curated styles** (`paper`, `liquid`, `frost-gold`, `ink`); Tier 2 AI/workbench suites and Tier 3 optional Labs blocks are isolated in separate subpaths (`610` total exports: `310 Vue 3 + 300 React 18/19`) |
+| **Core-First Focus: Core 30 + 4 Themes** | Start with **30 production primitives** (`@ai-design-system/{ui,react}/primitives`) and **4 curated styles** (`paper`, `liquid`, `frost-gold`, `ink`); Tier 2 AI/workbench suites and Tier 3 optional Labs blocks are isolated in separate subpaths (`614` total exports: `312 Vue 3 + 302 React 18/19`) |
 | **Headless Overlay Parity (Reka + Radix)** | Vue 3 overlays run on `reka-ui` and React 18/19 core overlays (`UiDialog`, `UiDrawer`, `UiPopover`, `UiPopconfirm`, `UiDropdownMenu`, `UiTooltip`) run on official `@radix-ui/react-*` primitives for consistent focus trapping, layered `Escape`, and collision-aware positioning |
 | **L0–L4 Acyclic Architecture** | Strictly layered ([ARCHITECTURE-LAYERS.md](docs/ARCHITECTURE-LAYERS.md)): disjoint CSS slices (`primitives.css` / `domain.css` / `micro.css`, `core.css` compat) + subpath exports (`./primitives`, `./domain`, `./charts`, `./kinetic`, `./ai`, `./effects`) enforced by `npm run check:layers` |
 | **Standalone CLI, Native MCP & CI E2E** | Zero-dependency **`@ohlao/craft-ui`** CLI & stdio MCP package (exposing `craft-ui` / `craft-ui-mcp` bins: `npx @ohlao/craft-ui brief/find/show/audit/optimize/mcp`), `/llms.txt` index, portable `$ai-design-system` skill, and CI running unit tests + Playwright browser E2E on every PR |
@@ -33,8 +33,8 @@ All six workspace packages ship in lockstep Calendar Versioning (`YY.MDD.N`) via
 | **L1** | `@ai-design-system/styles` | Shared Vue/React CSS: `primitives / domain / micro / core`, `languages/shared.css` + 12 pure-delta `languages/<design>.css` slices, lean Tailwind v4 `layered-core.css` / full `layered.css`, and opt-in packs | [styles README](packages/styles/README.md) |
 | **L1** | `@ai-design-system/effects` | SSR-safe shared math & visual runtime: split-arc/calendar/chart geometry, offline QR, `1.36×` liquid lens maps, spring physics, and WebGL2 shaders | [effects README](packages/effects/README.md) |
 | **L1** | `@ai-design-system/stream` | Framework-neutral Fetch SSE framing, task-log session client, and optional AG-UI event adapter; zero external deps | [stream README](packages/stream/README.md) |
-| **L2** | `@ai-design-system/ui` | **310** Vue 3 components (Reka UI + native controls) across `./primitives`, `./domain`, `./charts`, `./kinetic`, `./ai`, `./effects`, `./studio` | [ui README](packages/ui/README.md) |
-| **L2** | `@ai-design-system/react` | **300** React 18/19 components (sole external dep: `@radix-ui/react-slot`) mirroring the Vue layered subpaths and contracts | [react README](packages/react/README.md) |
+| **L2** | `@ai-design-system/ui` | **312** Vue 3 components (Reka UI + native controls) across `./primitives`, `./domain`, `./charts`, `./kinetic`, `./ai`, `./effects`, `./studio` | [ui README](packages/ui/README.md) |
+| **L2** | `@ai-design-system/react` | **302** React 18/19 components (official `@radix-ui/react-*` overlays) mirroring the Vue layered subpaths and contracts | [react README](packages/react/README.md) |
 
 ---
 

@@ -79,9 +79,17 @@ function ChevronIcon({ className }: { className: string }) {
 /* UiAppShell                                                          */
 /* ------------------------------------------------------------------ */
 
+export type UiAppShellVariant =
+  | "sidebar-fixed"
+  | "top-nav"
+  | "hybrid"
+  | "desktop-inset";
+
 export interface UiAppShellProps {
   /** Collapse the sidebar to its icon rail. Mirrored to `data-collapsed`. */
   collapsed?: boolean;
+  /** Shell layout style. */
+  variant?: UiAppShellVariant;
   /** Accessible name for the shell region. */
   label?: string;
   /**
@@ -101,6 +109,7 @@ export interface UiAppShellProps {
 
 export function UiAppShell({
   collapsed = false,
+  variant = "sidebar-fixed",
   label,
   sidebarWidth,
   sidebarVariant,
@@ -122,6 +131,7 @@ export function UiAppShell({
   return (
     <div
       className={classes("ui-app-shell", className)}
+      data-variant={variant !== "sidebar-fixed" ? variant : undefined}
       data-collapsed={collapsed ? "true" : "false"}
       data-ui-sidebar={sidebarVariant}
       data-ui-ambient={ambient}
@@ -163,6 +173,7 @@ export interface UiTopbarProps {
   searchLabel?: string;
   /** Shortcut hint shown in the search trigger. Pass "" to hide. */
   shortcut?: string;
+  variant?: "solid" | "frosted" | "floating-pill" | "minimal";
   /** When provided, renders the search trigger button. */
   onSearch?: () => void;
   left?: ReactNode;
@@ -177,6 +188,7 @@ export function UiTopbar({
   subtitle,
   searchLabel = "搜索",
   shortcut = "⌘K",
+  variant = "solid",
   onSearch,
   left,
   secondary,
@@ -185,7 +197,10 @@ export function UiTopbar({
   className,
 }: UiTopbarProps) {
   return (
-    <header className={classes("ui-topbar", className)}>
+    <header
+      className={classes("ui-topbar", className)}
+      data-variant={variant !== "solid" ? variant : undefined}
+    >
       {left ? <div className="ui-topbar-left">{left}</div> : null}
       {title || subtitle ? (
         <div className="ui-topbar-heading">

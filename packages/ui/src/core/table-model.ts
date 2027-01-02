@@ -11,7 +11,7 @@ import type { DataColumn, SortState, RowId } from "./types";
 
 export { paginationState, computeVirtualWindow, type PaginationState, type VirtualWindow };
 
-export function filterRows<T extends Record<string, unknown>>(
+export function filterRows<T extends object>(
   rows: readonly T[],
   columns: readonly DataColumn<T>[],
   query: string,
@@ -19,7 +19,7 @@ export function filterRows<T extends Record<string, unknown>>(
   return baseFilterRows(rows, columns, query);
 }
 
-export function sortRows<T extends Record<string, unknown>>(
+export function sortRows<T extends object>(
   rows: readonly T[],
   columns: readonly DataColumn<T>[],
   sort: SortState,

@@ -6,12 +6,16 @@ const props = withDefaults(
   defineProps<{
     surface?: KineticSurface;
     feel?: KineticFeel;
+    variant?: "elevated" | "outline" | "soft" | "glass" | "interactive";
+    padding?: "none" | "sm" | "md" | "lg";
     interactive?: boolean;
     ariaLabel?: string;
   }>(),
   {
     surface: "porcelain",
     feel: "fluid",
+    variant: "elevated",
+    padding: "md",
     interactive: false,
   },
 );
@@ -95,7 +99,9 @@ function onKeyDown(e: KeyboardEvent) {
     class="ui-craft-card"
     :data-surface="surface"
     :data-feel="feel"
-    :data-interactive="interactive ? 'true' : undefined"
+    :data-variant="variant !== 'elevated' ? variant : undefined"
+    :data-padding="padding !== 'md' ? padding : undefined"
+    :data-interactive="interactive || variant === 'interactive' ? 'true' : undefined"
     :role="interactive ? 'button' : undefined"
     :tabindex="interactive ? 0 : undefined"
     :aria-label="ariaLabel"

@@ -164,12 +164,12 @@ test("MCP server handles NDJSON handshake, 9 tools, 3 resources, 2 prompts, and 
     const doctorRes = await client.request("tools/call", { name: "design_doctor", arguments: {} });
     assert.equal(doctorRes.result.isError, false);
     assert.equal(doctorRes.result.structuredContent.state, "ready");
-    assert.equal(doctorRes.result.structuredContent.components, 610);
+    assert.equal(doctorRes.result.structuredContent.components, 614);
     assert.deepEqual(
       doctorRes.result.structuredContent.priorityHierarchy.curatedMainThemes.map((t) => t.pack),
       ["paper", "liquid", "frost-gold", "ink"],
     );
-    assert.equal(doctorRes.result.structuredContent.priorityHierarchy.tiers[0].components.length, 30);
+    assert.equal(doctorRes.result.structuredContent.priorityHierarchy.tiers[0].components.length, 32);
 
     // Tools: design_find
     const findRes = await client.request("tools/call", {

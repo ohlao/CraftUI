@@ -6,6 +6,8 @@ const selected = defineModel<string[]>({ default: () => [] });
 defineProps<{
   label: string;
   options: ReadonlyArray<UiOption>;
+  size?: "sm" | "md" | "lg";
+  variant?: "pills" | "cards";
 }>();
 
 function toggle(value: string) {
@@ -18,7 +20,12 @@ function toggle(value: string) {
 </script>
 
 <template>
-  <section class="ui-multi-select" :aria-label="label">
+  <section
+    class="ui-multi-select"
+    :data-size="size && size !== 'md' ? size : undefined"
+    :data-variant="variant && variant !== 'pills' ? variant : undefined"
+    :aria-label="label"
+  >
     <header class="ui-endpoint-head">
       <strong style="font-size: var(--ui-font-caption)">{{ label }}</strong>
       <small style="color: var(--ui-muted)">已选 {{ selected.length }}</small>

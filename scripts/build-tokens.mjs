@@ -29,6 +29,7 @@ for (const [skin, values] of Object.entries(data.skins)) {
     );
 }
 css += rule(".ui-theme[data-ui-density='compact']", data.compact);
+if (data.spacious) css += rule(".ui-theme[data-ui-density='spacious']", data.spacious);
 for (const [palette, values] of Object.entries(data.palettes)) {
   if (Object.keys(values.base).length)
     css += rule(`.ui-theme[data-ui-palette='${palette}']`, values.base);

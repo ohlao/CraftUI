@@ -157,32 +157,36 @@ export function UiGlowBorder({
   );
 }
 export interface UiAuthLayoutProps extends ComponentPropsWithoutRef<"section"> {
-  visual: ReactNode;
+  visual?: ReactNode;
   footer?: ReactNode;
   visualSide?: "left" | "right";
-  pattern?: "split" | "centered";
+  pattern?: "split" | "centered" | "minimal" | "glass-stage";
+  variant?: "split" | "centered" | "minimal" | "glass-stage";
   label?: string;
 }
 export function UiAuthLayout({
   visual,
   footer,
   visualSide = "left",
-  pattern = "split",
+  pattern,
+  variant,
   label = "双栏入口",
   children,
   className = "",
   ...rest
 }: UiAuthLayoutProps) {
+  const resolved = variant ?? pattern ?? "split";
   return (
     <section
       {...rest}
       className={"ui-auth-layout " + className}
       data-side={visualSide}
-      data-pattern={pattern}
+      data-pattern={resolved}
+      data-variant={resolved !== "split" ? resolved : undefined}
       aria-label={label}
     >
       <div className="ui-auth-layout-grid">
-        <div className="ui-auth-visual">{visual}</div>
+        {visual ? <div className="ui-auth-visual">{visual}</div> : null}
         <div className="ui-auth-form">
           {children}
           {footer && <footer>{footer}</footer>}

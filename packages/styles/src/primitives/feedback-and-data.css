@@ -882,3 +882,65 @@
   font-size: var(--ui-font-caption);
   font-variant-numeric: tabular-nums;
 }
+
+/* Wave 1 Alert & Progress variants and sizes */
+.ui-alert[data-variant="outline"] {
+  background: var(--ui-surface);
+  box-shadow: none;
+}
+.ui-alert[data-variant="solid"] {
+  background: var(--ui-accent);
+  border-color: transparent;
+  color: var(--ui-on-accent);
+}
+.ui-alert[data-variant="solid"][data-tone="info"] { background: var(--ui-info); color: var(--ui-on-accent); }
+.ui-alert[data-variant="solid"][data-tone="success"] { background: var(--ui-success); color: var(--ui-on-accent); }
+.ui-alert[data-variant="solid"][data-tone="warning"] { background: var(--ui-warning); color: var(--ui-on-accent); }
+.ui-alert[data-variant="solid"][data-tone="danger"] { background: var(--ui-danger); color: var(--ui-on-accent); }
+.ui-alert[data-variant="accent-bar"] {
+  border-left-width: 3px;
+  border-left-color: currentColor;
+  background: var(--ui-surface);
+}
+.ui-alert[data-variant="banner"] {
+  border-radius: 0;
+  border-inline: 0;
+  padding: var(--ui-space-25) var(--ui-space-4);
+}
+.ui-progress[data-size="xs"] .ui-progress-track { height: 4px; }
+.ui-progress[data-size="sm"] .ui-progress-track { height: 6px; }
+.ui-progress[data-size="md"] .ui-progress-track { height: 8px; }
+.ui-progress[data-size="lg"] .ui-progress-track { height: 12px; }
+.ui-progress[data-variant="segmented"] .ui-progress-track {
+  background-image: repeating-linear-gradient(90deg, transparent 0 18%, var(--ui-surface) 18% 20%);
+}
+.ui-progress[data-variant="striped"] .ui-progress-fill {
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ui-on-accent) 22%, transparent) 0 8px, transparent 8px 16px);
+}
+
+/* Wave 3 Breadcrumbs & MetadataList variants */
+.ui-breadcrumbs[data-variant="pill-back"] a {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ui-space-05) var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-soft);
+}
+.ui-metadata-list[data-variant="striped"] > div:nth-child(even) {
+  background: color-mix(in srgb, var(--ui-soft) 65%, transparent);
+  border-radius: var(--ui-radius-sm);
+}
+.ui-metadata-list[data-variant="inline"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-5);
+}
+.ui-metadata-list[data-variant="inline"] > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ui-space-15);
+  border: 0;
+  padding: 0;
+}
+.ui-metadata-list[data-variant="compact"] > div { padding-block: var(--ui-space-1); }

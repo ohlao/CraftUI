@@ -10,16 +10,18 @@ defineProps<{
   name?: string;
   value?: string;
   required?: boolean;
+  size?: "sm" | "md" | "lg";
 }>();
 const id = useId();
 </script>
 <template>
-  <div class="ui-check-field">
+  <div class="ui-check-field" :data-size="size && size !== 'md' ? size : undefined">
     <CheckboxRoot
       v-bind="$attrs"
       :id="id"
       v-model="model"
       class="ui-checkbox"
+      :data-size="size && size !== 'md' ? size : undefined"
       :disabled="disabled"
       :name="name"
       :value="value"

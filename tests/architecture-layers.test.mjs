@@ -30,8 +30,8 @@ test("modular CSS layers (primitives.css, domain.css, micro.css) build cleanly a
   assert.ok(!prim.includes(".ui-model-selector"), "primitives.css must not bundle vertical MaaS domain styles");
   assert.ok(dom.includes(".ui-bottom-nav"), "domain.css should contain workbench/business domain styles");
   assert.ok(micro.includes(".ui-liquid-glass"), "micro.css should contain liquid glass styles");
-  assert.ok(Buffer.byteLength(prim, "utf8") < 185 * 1024, `primitives.css too large: ${Buffer.byteLength(prim, "utf8")}`);
-  assert.ok(Buffer.byteLength(dom, "utf8") < 132 * 1024, `domain.css too large: ${Buffer.byteLength(dom, "utf8")}`);
+  assert.ok(Buffer.byteLength(prim, "utf8") < 205 * 1024, `primitives.css too large: ${Buffer.byteLength(prim, "utf8")}`);
+  assert.ok(Buffer.byteLength(dom, "utf8") < 140 * 1024, `domain.css too large: ${Buffer.byteLength(dom, "utf8")}`);
   assert.ok(Buffer.byteLength(micro, "utf8") < 80 * 1024, `micro.css too large: ${Buffer.byteLength(micro, "utf8")}`);
 });
 

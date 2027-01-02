@@ -12,6 +12,9 @@ withDefaults(
   defineProps<{
     title: string;
     subtitle?: string;
+    chrome?: "card" | "bare" | "embedded";
+    size?: "sm" | "md" | "lg";
+    legendPosition?: "top" | "bottom" | "inline" | "none";
     loading?: boolean;
     empty?: boolean;
     emptyTitle?: string;
@@ -20,6 +23,9 @@ withDefaults(
     legend?: ReadonlyArray<ChartLegendItem>;
   }>(),
   {
+    chrome: "card",
+    size: "md",
+    legendPosition: "bottom",
     loading: false,
     empty: false,
     emptyTitle: "暂无数据",
@@ -32,7 +38,14 @@ const emit = defineEmits<{ retry: [] }>();
 </script>
 
 <template>
-  <section class="ui-chart-card" :aria-label="title" :aria-busy="loading || undefined">
+  <section
+    class="ui-chart-card"
+    :data-chrome="chrome !== 'card' ? chrome : undefined"
+    :data-size="size !== 'md' ? size : undefined"
+    :data-legend-position="legendPosition !== 'bottom' ? legendPosition : undefined"
+    :aria-label="title"
+    :aria-busy="loading || undefined"
+  >
     <header class="ui-chart-card-head">
       <div>
         <h3 class="ui-chart-card-title">{{ title }}</h3>

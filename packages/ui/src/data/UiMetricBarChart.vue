@@ -37,6 +37,9 @@ const props = withDefaults(
     unit?: string;
     showValues?: boolean;
     showLegend?: boolean;
+    chrome?: "card" | "bare" | "embedded";
+    size?: "sm" | "md" | "lg";
+    legend?: "top" | "bottom" | "inline" | "none";
     emptyText?: string;
     ariaLabel?: string;
   }>(),
@@ -78,7 +81,13 @@ const vGeo = computed(() => {
 </script>
 
 <template>
-  <figure class="ui-mbar" :aria-label="ariaLabel || '柱状对比图'">
+  <figure
+    class="ui-mbar"
+    :data-chrome="chrome && chrome !== 'bare' ? chrome : undefined"
+    :data-size="size && size !== 'md' ? size : undefined"
+    :data-legend="legend && legend !== 'top' ? legend : undefined"
+    :aria-label="ariaLabel || '柱状对比图'"
+  >
     <div v-if="showLegend && layout.series.length > 1" class="ui-viz-legend">
       <span v-for="s in layout.series" :key="s.key" class="ui-viz-legend-item">
         <span class="ui-viz-swatch" :style="{ background: s.color }" aria-hidden="true" />

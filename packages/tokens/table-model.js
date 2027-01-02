@@ -35,8 +35,8 @@ export function sortRows(rows, columns, sort) {
     columns.find((item) => item.key === sort.key && item.sortable);
   if (!sort || !column) return [...rows];
   return [...rows].sort((a, b) => {
-    const left = a[column.key];
-    const right = b[column.key];
+    const left = typeof column.sortValue === "function" ? column.sortValue(a) : a[column.key];
+    const right = typeof column.sortValue === "function" ? column.sortValue(b) : b[column.key];
     if (left == null) return right == null ? 0 : 1;
     if (right == null) return -1;
     const compared =

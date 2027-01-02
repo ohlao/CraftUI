@@ -10,6 +10,9 @@ const props = withDefaults(
     error?: string;
     type?: string;
     required?: boolean;
+    size?: "sm" | "md" | "lg";
+    variant?: "outline" | "filled" | "ghost" | "underline";
+    layout?: "vertical" | "horizontal" | "inline" | "settings-row";
   }>(),
   { type: "text" },
 );
@@ -41,7 +44,7 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <div class="ui-field">
+  <div class="ui-field" :data-layout="layout && layout !== 'vertical' ? layout : undefined">
     <label :for="id"
       >{{ label }}<span v-if="required" aria-hidden="true"> *</span></label
     ><input
@@ -50,6 +53,8 @@ onBeforeUnmount(() => {
       v-model="model"
       class="ui-input"
       :class="{ 'ui-shake': shaking }"
+      :data-size="size && size !== 'md' ? size : undefined"
+      :data-variant="variant && variant !== 'outline' ? variant : undefined"
       :type="type"
       :required="required"
       :aria-invalid="!!error"

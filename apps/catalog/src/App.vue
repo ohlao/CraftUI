@@ -123,6 +123,9 @@ import GlobalCommandPalette from "./GlobalCommandPalette.vue";
 import HomeLanding from "./HomeLanding.vue";
 import UiLens from "../../../packages/ui/src/motion/UiLens.vue";
 const InstallGuide = defineAsyncComponent(() => import("./InstallGuide.vue"));
+const PatternGallery = defineAsyncComponent(
+  () => import("./PatternGallery.vue"),
+);
 const AppearanceExamples = defineAsyncComponent(
   () => import("./examples/AppearanceExamples.vue"),
 );
@@ -838,6 +841,7 @@ function applyAppearance(next: Theme) {
 const icons = {
   cases: Layers,
   overview: Component,
+  patterns: LayoutPanelTop,
   forms: TextCursorInput,
   controls: SlidersHorizontal,
   navigation: ListFilter,
@@ -860,6 +864,7 @@ const icons = {
 };
 
 const groupColors: Record<string, string> = {
+  patterns: "blue",
   forms: "blue",
   navigation: "violet",
   overlays: "teal",
@@ -1687,6 +1692,7 @@ watch(view, (next, prev) => {
                 </template>
               </template>
               <InstallGuide v-else-if="view === 'install'" />
+              <PatternGallery v-else-if="view === 'patterns'" />
               <MotionExamples v-else-if="view === 'motion'" />
               <CraftPrimitivesExamples v-else-if="view === 'craft'" />
               <ComponentExamples

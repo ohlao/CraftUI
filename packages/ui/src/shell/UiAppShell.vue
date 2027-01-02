@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import type { AmbientBreath, SidebarVariant } from "@ai-design-system/tokens/appearance-presets";
 
+export type UiAppShellVariant =
+  | "sidebar-fixed"
+  | "top-nav"
+  | "hybrid"
+  | "desktop-inset";
+
 withDefaults(
   defineProps<{
     collapsed?: boolean;
+    variant?: UiAppShellVariant;
     label?: string;
     sidebarWidth?: number;
     sidebarVariant?: SidebarVariant;
@@ -11,6 +18,7 @@ withDefaults(
   }>(),
   {
     collapsed: false,
+    variant: "sidebar-fixed",
     label: "应用外壳",
     sidebarWidth: 248,
     sidebarVariant: undefined,
@@ -31,6 +39,7 @@ defineSlots<{
     class="ui-app-shell"
     role="group"
     :aria-label="label"
+    :data-variant="variant !== 'sidebar-fixed' ? variant : undefined"
     :data-collapsed="collapsed ? 'true' : undefined"
     :data-ui-sidebar="sidebarVariant"
     :data-ui-ambient="ambient"

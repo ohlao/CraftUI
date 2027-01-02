@@ -4,6 +4,7 @@ withDefaults(
     title: string;
     description?: string;
     tone?: "neutral" | "info" | "success" | "warning" | "danger";
+    variant?: "soft" | "outline" | "solid" | "accent-bar" | "banner";
     live?: boolean;
     compact?: boolean;
     as?: "div" | "aside" | "section";
@@ -16,6 +17,7 @@ withDefaults(
     :is="as"
     class="ui-alert"
     :data-tone="tone"
+    :data-variant="variant && variant !== 'soft' ? variant : undefined"
     :data-compact="compact ? 'true' : undefined"
     :role="live ? (tone === 'danger' ? 'alert' : 'status') : undefined"
   >

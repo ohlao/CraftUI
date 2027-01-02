@@ -1,8 +1,9 @@
 export type TableRowId = string | number;
 
-export interface TableColumnLike<T = Record<string, unknown>> {
-  key: keyof T & string;
+export interface TableColumnLike<T extends object = Record<string, unknown>> {
+  key: (keyof T & string) | (string & {});
   sortable?: boolean;
+  sortValue?: (row: T) => string | number | null | undefined;
 }
 
 export type TableSortState = { key: string; direction: "asc" | "desc" } | null;
@@ -29,12 +30,12 @@ export function paginationState(
 ): PaginationState;
 
 export function filterRows<
-  T extends Record<string, unknown>,
+  T extends object,
   C extends TableColumnLike<T> = TableColumnLike<T>,
 >(rows: readonly T[], columns: readonly C[], query: string): T[];
 
 export function sortRows<
-  T extends Record<string, unknown>,
+  T extends object,
   C extends TableColumnLike<T> = TableColumnLike<T>,
 >(rows: readonly T[], columns: readonly C[], sort: TableSortState): T[];
 

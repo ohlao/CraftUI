@@ -631,3 +631,95 @@ select.ui-input,
   border-color: color-mix(in srgb, var(--ui-border-strong, var(--ui-border)) 72%, transparent);
 }
 .ui-switch-label { min-width: 0; }
+
+/* Wave 1 Orthogonal Axes: Input/Select/Field/Checkbox sizes, variants & layouts */
+.ui-input[data-size="sm"],
+.ui-select[data-size="sm"],
+.ui-combobox-anchor[data-size="sm"] .ui-input {
+  min-height: var(--ui-control-sm, 32px);
+  padding: var(--ui-space-1) var(--ui-space-25);
+  font-size: var(--ui-font-caption);
+}
+.ui-input[data-size="lg"],
+.ui-select[data-size="lg"],
+.ui-combobox-anchor[data-size="lg"] .ui-input {
+  min-height: var(--ui-control-lg, 44px);
+  padding: var(--ui-space-25) var(--ui-space-35);
+  font-size: var(--ui-font-lead);
+}
+textarea.ui-input[data-size="sm"],
+.ui-textarea[data-size="sm"] { min-height: 72px; }
+textarea.ui-input[data-size="lg"],
+.ui-textarea[data-size="lg"] { min-height: 116px; }
+.ui-input[data-variant="filled"],
+.ui-select[data-variant="filled"] {
+  background: var(--ui-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.ui-input[data-variant="filled"]:focus-visible,
+.ui-select[data-variant="filled"]:focus-visible {
+  background: var(--ui-surface);
+  border-color: var(--ui-accent);
+}
+.ui-input[data-variant="ghost"],
+.ui-select[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.ui-input[data-variant="ghost"]:hover:not(:disabled),
+.ui-select[data-variant="ghost"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-text) 4%, transparent);
+}
+.ui-input[data-variant="ghost"]:focus-visible,
+.ui-select[data-variant="ghost"]:focus-visible {
+  background: var(--ui-surface);
+  border-color: var(--ui-accent);
+}
+.ui-input[data-variant="underline"] {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--ui-border-strong, var(--ui-border));
+  border-radius: 0;
+  padding-inline: 0;
+  box-shadow: none;
+}
+.ui-input[data-variant="underline"]:focus-visible {
+  border-color: transparent;
+  border-bottom-color: var(--ui-accent);
+  box-shadow: none;
+}
+.ui-field[data-layout="horizontal"] {
+  grid-template-columns: minmax(96px, 148px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ui-space-4);
+}
+.ui-field[data-layout="horizontal"] > small { grid-column: 2; }
+.ui-field[data-layout="inline"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ui-field[data-layout="inline"] > label { white-space: nowrap; }
+.ui-field[data-layout="settings-row"] {
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 280px);
+  align-items: center;
+  column-gap: var(--ui-space-5);
+}
+.ui-field[data-layout="settings-row"] > small { grid-column: 1; grid-row: 2; }
+.ui-checkbox[data-size="sm"] { width: 16px; height: 16px; }
+.ui-checkbox[data-size="lg"] { width: 22px; height: 22px; }
+.ui-check-field[data-size="sm"] label { font-size: var(--ui-font-caption); }
+.ui-check-field[data-size="lg"] label { font-size: var(--ui-font-lead); }
+@media (max-width: 640px) {
+  .ui-field[data-layout="horizontal"],
+  .ui-field[data-layout="settings-row"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-field[data-layout="horizontal"] > small,
+  .ui-field[data-layout="settings-row"] > small {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

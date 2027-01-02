@@ -5,11 +5,12 @@ defineProps<{
   hint?: string;
   error?: string;
   required?: boolean;
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
 }>();
 const id = useId();
 </script>
 <template>
-  <div class="ui-field">
+  <div class="ui-field" :data-layout="layout && layout !== 'vertical' ? layout : undefined">
     <label :for="id"
       >{{ label }}<span v-if="required" aria-hidden="true"> *</span></label
     ><slot

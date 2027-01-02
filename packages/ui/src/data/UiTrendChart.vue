@@ -27,6 +27,9 @@ const props = withDefaults(
     referenceLine?: { value: number; label?: string };
     showGrid?: boolean;
     showLegend?: boolean;
+    chrome?: "card" | "bare" | "embedded";
+    size?: "sm" | "md" | "lg";
+    legend?: "top" | "bottom" | "inline" | "none";
     emptyText?: string;
     ariaLabel?: string;
   }>(),
@@ -93,6 +96,9 @@ function onPointerMove(event: PointerEvent) {
 <template>
   <figure
     class="ui-trend"
+    :data-chrome="chrome && chrome !== 'bare' ? chrome : undefined"
+    :data-size="size && size !== 'md' ? size : undefined"
+    :data-legend="legend && legend !== 'top' ? legend : undefined"
     tabindex="0"
     :aria-label="ariaLabel || '时序趋势图'"
     @keydown="onKeyDown"

@@ -21,6 +21,8 @@ const props = withDefaults(
     preventClose?: boolean;
     returnFocus?: HTMLElement | null;
     pager?: DrawerPager;
+    size?: "sm" | "md" | "lg" | "wide";
+    variant?: "docked" | "floating" | "sheet";
   }>(),
   { side: "right" },
 );
@@ -80,6 +82,8 @@ onBeforeUnmount(() => {
     :title="title"
     :description="description"
     :placement="side"
+    :size="size"
+    :variant="variant"
     :prevent-close="preventClose"
     :return-focus="returnFocus"
     @close-request="emit('closeRequest')"

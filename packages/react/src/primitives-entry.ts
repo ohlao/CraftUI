@@ -169,10 +169,26 @@ export {
   UiTable,
   UiPagination,
   UiDataTable,
+  type UiTableVariant,
+  type UiTableContainer,
+  type UiTableDensity,
   type UiTableProps,
+  type UiPaginationVariant,
   type UiPaginationProps,
   type UiDataTableProps,
 } from "./data/data.js";
+
+export {
+  UiList,
+  UiCollectionToolbar,
+  type UiListVariant,
+  type UiListDensity,
+  type UiListContainer,
+  type UiListItem,
+  type UiListProps,
+  type UiCollectionViewMode,
+  type UiCollectionToolbarProps,
+} from "./data/list.js";
 
 export type {
   ReactRowId,

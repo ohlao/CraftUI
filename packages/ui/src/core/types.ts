@@ -29,16 +29,17 @@ export interface UiAccordionItem {
   disabled?: boolean;
 }
 export type RowId = string | number;
-export interface DataColumn<T = Record<string, unknown>> {
-  key: keyof T & string;
+export interface DataColumn<T extends object = Record<string, unknown>> {
+  key: (keyof T & string) | (string & {});
   label: string;
   sortable?: boolean;
+  sortValue?: (row: T) => string | number | null | undefined;
   numeric?: boolean;
   pinned?: "left" | "right";
   width?: string | number;
   minWidth?: string | number;
   defaultHidden?: boolean;
   locked?: boolean;
-  format?: (value: T[keyof T], row: T) => string;
+  format?: (value: unknown, row: T) => string;
 }
 export type SortState = { key: string; direction: "asc" | "desc" } | null;

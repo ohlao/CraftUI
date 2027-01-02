@@ -12,6 +12,8 @@ withDefaults(
     title?: string;
     description?: string;
     illustration?: EmptyIllustration;
+    variant?: "page" | "card" | "inline";
+    size?: "sm" | "md" | "lg";
     compact?: boolean;
   }>(),
   {
@@ -26,6 +28,8 @@ withDefaults(
   <div
     class="ui-empty"
     :data-illustration="illustration !== 'none' ? illustration : undefined"
+    :data-variant="variant && variant !== 'page' ? variant : undefined"
+    :data-size="size && size !== 'md' ? size : undefined"
     :data-compact="compact ? 'true' : undefined"
   >
     <svg

@@ -77,6 +77,8 @@ export function UiRollingNumber({
 export interface UiCraftCardProps {
   surface?: KineticSurface;
   feel?: KineticFeel;
+  variant?: "elevated" | "outline" | "soft" | "glass" | "interactive";
+  padding?: "none" | "sm" | "md" | "lg";
   interactive?: boolean;
   className?: string;
   innerClassName?: string;
@@ -90,6 +92,8 @@ export interface UiCraftCardProps {
 export function UiCraftCard({
   surface = "porcelain",
   feel = "fluid",
+  variant = "elevated",
+  padding = "md",
   interactive = false,
   className,
   innerClassName,
@@ -185,7 +189,9 @@ export function UiCraftCard({
       className={classes("ui-craft-card", className)}
       data-surface={surface}
       data-feel={feel}
-      data-interactive={interactive || Boolean(onClick) ? "true" : undefined}
+      data-variant={variant !== "elevated" ? variant : undefined}
+      data-padding={padding !== "md" ? padding : undefined}
+      data-interactive={interactive || variant === "interactive" || Boolean(onClick) ? "true" : undefined}
       style={style}
       role={role ?? (onClick ? "button" : undefined)}
       tabIndex={onClick ? 0 : undefined}

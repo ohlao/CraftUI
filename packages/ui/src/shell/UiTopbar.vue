@@ -5,10 +5,12 @@ withDefaults(
     subtitle?: string;
     searchLabel?: string;
     shortcut?: string;
+    variant?: "solid" | "frosted" | "floating-pill" | "minimal";
   }>(),
   {
     searchLabel: "搜索",
     shortcut: "⌘K",
+    variant: "solid",
   },
 );
 
@@ -23,7 +25,10 @@ defineSlots<{
 </script>
 
 <template>
-  <header class="ui-topbar">
+  <header
+    class="ui-topbar"
+    :data-variant="variant !== 'solid' ? variant : undefined"
+  >
     <div v-if="$slots.left" class="ui-topbar-left">
       <slot name="left" />
     </div>

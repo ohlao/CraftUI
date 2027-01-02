@@ -6,7 +6,7 @@ license: MIT
 
 # Craft UI
 
-Turn a design direction into working, self-explanatory, layered UI on `@ai-design-system/*` (`v27.102.3`, **610** verified components: 310 Vue 3 + 300 React 18/19). Preserve approved visual choices instead of restarting discovery.
+Turn a design direction into working, self-explanatory, layered UI on `@ai-design-system/*` (`v27.102.4`, **614** verified components: 312 Vue 3 + 302 React 18/19). Preserve approved visual choices instead of restarting discovery.
 
 ## Skill Routing & Scope Boundary
 
@@ -47,9 +47,10 @@ Keep dependency flow strictly acyclic (`docs/ARCHITECTURE-LAYERS.md`, enforced b
 ## Three-Tier Theme & Component Priority (`主力优先、三级分层`)
 
 1. **Tier 1 — Default First Choice (4 Curated Main Styles + Core 30 Everyday Primitives)**:
-   - **4 Main Styles (`DEFAULT_BUNDLES`)**: `paper` (`astryx` + `vermilion`), `liquid` (`ios` + `ios`, supports `glassVariant="clear" | "regular" | "tinted"` + `transparency: 0–100`), `frost-gold` (`glass` + `black-gold` dark lock), `ink` (`geist` + `neutral-black`). Extended **12 `THEME_PACKS`** (`languages/<design>.css`) & **22 palettes** opt-in via `references/themes/<design>.md`.
-   - **Core 30 (`@ai-design-system/{ui,react}/primitives`, ~90% of pages)**: `UiTheme`, `UiAppearancePicker`, `UiLocaleSwitcher`, `UiPageHeader`, `UiPanel`, `UiButton`, `UiInput`, `UiTextarea`, `UiSelect`, `UiCheckbox`, `UiSwitch`, `UiRadioGroup`, `UiNumberInput`, `UiField`, `UiDialog`, `UiDrawer`, `UiPopover`, `UiDropdownMenu`, `UiPopconfirm`, `UiTooltip`, `UiTabs`, `UiBreadcrumbs`, `UiPagination`, `UiCommand`, `UiDataTable`, `UiBadge`, `UiAlert`, `UiToastProvider`, `UiEmptyState`, `UiSkeleton`.
-   - **Tactile & Kinetic Primitives**: 6 tactile controls (`UiSwitch`, `UiTabs variant="segment"`, `UiSlider`, `UiNumberInput`/`UiStepper`, `UiTagInput`, `UiInputOtp`) + `UiBottomNav` (10 physical motion modes via `kinetic.css`).
+   - **4 Main Styles (`DEFAULT_BUNDLES`)**: `paper` (`astryx`+`vermilion`), `liquid` (`ios`+`ios`, `glassVariant` + `transparency`), `frost-gold` (`glass`+`black-gold` dark), `ink` (`geist`+`neutral-black`). Extended **12 `THEME_PACKS`** & **22 palettes** opt-in via `references/themes/<design>.md`.
+   - **Core Primitives (`@ai-design-system/{ui,react}/primitives`)**: `UiTheme`, `UiAppearancePicker`, `UiLocaleSwitcher`, `UiPageHeader`, `UiPanel`, `UiButton`, `UiInput`, `UiTextarea`, `UiSelect`, `UiCheckbox`, `UiSwitch`, `UiRadioGroup`, `UiNumberInput`, `UiField`, `UiDialog`, `UiDrawer`, `UiPopover`, `UiDropdownMenu`, `UiPopconfirm`, `UiTooltip`, `UiTabs`, `UiBreadcrumbs`, `UiPagination`, `UiCommand`, `UiDataTable`, `UiList`, `UiCollectionToolbar`, `UiBadge`, `UiAlert`, `UiToastProvider`, `UiEmptyState`, `UiSkeleton`.
+   - **4-Axis Variants**: Use `variant` + `size`/`density`/`container` ([variant-matrix.md](references/variant-matrix.md)).
+   - **Tactile & Kinetic**: 6 tactile controls (`UiSwitch`, `UiTabs variant="segment"`, `UiSlider`, `UiNumberInput`/`UiStepper`, `UiTagInput`, `UiInputOtp`) + `UiBottomNav` (10 kinetic modes via `kinetic.css`).
 2. **Tier 2 — AI, Workbench & Precision Charts (`*/ai`, `*/domain`, `*/charts`, `*/kinetic`)**:
    - *AI*: `UiAgentShell`, `UiAgentPlanBar`, `UiChatMessage`, `UiGenerativeView`, `UiCritiqueCard`, `UiPreviewBanner`, `UiThemeTokenEditor`, `UiAiComposer`, `UiPresenceOrb`, `UiThinkingBlock`, `UiCitationList`, `UiToolActivity`, `UiCodeBlock`, `UiApprovalCard`, `UiTaskLog`, `UiSlashCommandMenu`.
    - *Workbench & Charts*: `UiStatCard`, `UiFilterBar`, `UiDateRangePicker`, `UiSearchCommandBar`, `UiBulkActionBar`, `UiSettingsSection`, `UiMetadataList`, `UiTaskLifecycleBadge`, `UiSplitInspector`, `UiShortcutKey`, `UiAsyncState`, `UiSparkAreaChart`, `UiLiveSpreadChart`.

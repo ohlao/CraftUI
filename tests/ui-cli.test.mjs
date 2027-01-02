@@ -50,12 +50,12 @@ test("ui prompt exits with code 3 when component is unavailable for target frame
   assert.ok(data.related.includes("vue:UiMarquee"));
 });
 
-test("ui doctor reports 610 components, bundle size budgets, and keywords cover absorbed cross-project, studio/workshop, editorial data-viz, kinetic cards, desktop islands & microinteraction primitives", () => {
+test("ui doctor reports 614 components, bundle size budgets, and keywords cover absorbed cross-project, studio/workshop, editorial data-viz, kinetic cards, desktop islands & microinteraction primitives", () => {
   const doc = runUi(["doctor"]);
   assert.equal(doc.status, 0, doc.stderr);
   const doctorData = JSON.parse(doc.stdout);
   assert.equal(doctorData.state, "ready");
-  assert.equal(doctorData.components, 610);
+  assert.equal(doctorData.components, 614);
   assert.equal(doctorData.packages.vue.version, rootPkgVersion);
   assert.equal(doctorData.packages.react.version, rootPkgVersion);
   assert.equal(doctorData.bundleBudgets.status, "ok");
@@ -531,8 +531,8 @@ test("ui doctor, list, find, brief, and prompt enforce the 3-tier theme & compon
   );
   assert.equal(docData.priorityHierarchy.tiers.length, 3);
   assert.equal(docData.priorityHierarchy.tiers[0].tier, "tier1");
-  assert.equal(docData.priorityHierarchy.tiers[0].components.length, 30);
-  assert.equal(docData.priorityHierarchy.tiers[0].count, 60);
+  assert.equal(docData.priorityHierarchy.tiers[0].components.length, 32);
+  assert.equal(docData.priorityHierarchy.tiers[0].count, 64);
   assert.match(docData.priorityHierarchy.tiers[2].guardrail, /UiRotaryDial/);
 
   const listRes = engine.runList({ framework: "react", layer: "core" });
@@ -540,7 +540,7 @@ test("ui doctor, list, find, brief, and prompt enforce the 3-tier theme & compon
   const listData = listRes.payload;
   assert.equal(listData.state, "matched");
   assert.ok(listData.recommendedSummary);
-  assert.equal(listData.recommendedSummary.tierCounts.tier1, 30);
+  assert.equal(listData.recommendedSummary.tierCounts.tier1, 32);
   assert.ok(listData.recommendedSummary.tier1Mainline.includes("UiButton"));
   assert.ok(listData.recommendedSummary.tier1Mainline.includes("UiDataTable"));
   assert.ok(listData.recommendedSummary.tier1Mainline.includes("UiAppearancePicker"));

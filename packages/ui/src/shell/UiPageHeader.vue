@@ -11,6 +11,7 @@ const props = withDefaults(
     title: string;
     eyebrow?: string;
     description?: string;
+    variant?: "standard" | "compact" | "split" | "hero";
     sticky?: boolean;
     frosted?: boolean;
     collapsible?: boolean;
@@ -22,6 +23,7 @@ const props = withDefaults(
     contrastThreshold?: number;
   }>(),
   {
+    variant: "standard",
     sticky: false,
     frosted: false,
     collapsible: false,
@@ -101,6 +103,7 @@ onBeforeUnmount(() => {
   <header
     ref="headerRef"
     :class="['ui-page-header', windowDrag && 'ui-window-drag']"
+    :data-variant="variant !== 'standard' ? variant : undefined"
     :data-sticky="sticky || autoHide ? 'true' : undefined"
     :data-frosted="frosted ? 'true' : undefined"
     :data-collapsible="collapsible ? 'true' : undefined"

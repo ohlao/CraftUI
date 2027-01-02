@@ -53,7 +53,21 @@ export { default as UiTooltip } from "./overlay/UiTooltip.vue";
 export { default as UiToastProvider } from "./overlay/UiToastProvider.vue";
 
 export { default as UiTable } from "./data/UiTable.vue";
+export type {
+  UiTableVariant,
+  UiTableContainer,
+  UiTableDensity,
+} from "./data/UiTable.vue";
 export { default as UiDataTable } from "./data/UiDataTable.vue";
+export { default as UiList } from "./data/UiList.vue";
+export type {
+  UiListVariant,
+  UiListDensity,
+  UiListContainer,
+  UiListItem,
+} from "./data/UiList.vue";
+export { default as UiCollectionToolbar } from "./data/UiCollectionToolbar.vue";
+export type { UiCollectionViewMode } from "./data/UiCollectionToolbar.vue";
 export { default as UiEmptyState } from "./data/UiEmptyState.vue";
 export type { EmptyIllustration } from "./data/UiEmptyState.vue";
 export { default as UiSkeleton } from "./data/UiSkeleton.vue";

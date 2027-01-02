@@ -1572,3 +1572,30 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Wave 3 AI Composer & ChatMessage variants */
+.ui-ai-composer[data-variant="floating-pill"] .ui-ai-input-surface {
+  border-radius: var(--ui-radius-xl);
+  box-shadow: var(--ui-shadow-md);
+}
+.ui-ai-composer[data-variant="inline"] .ui-ai-input-surface {
+  box-shadow: none;
+  border-radius: var(--ui-radius-md);
+}
+.ui-ai-composer[data-variant="compact"] .ui-ai-input-surface {
+  padding: var(--ui-space-15) var(--ui-space-25);
+}
+.ui-chat-message[data-variant="document"] .ui-chat-bubble {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+  max-width: 100%;
+}
+.ui-chat-message[data-variant="compact"] {
+  gap: var(--ui-space-2);
+}
+.ui-chat-message[data-variant="compact"] .ui-chat-bubble {
+  padding: var(--ui-space-15) var(--ui-space-25);
+  font-size: var(--ui-font-caption);
+}

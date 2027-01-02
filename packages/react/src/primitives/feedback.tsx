@@ -721,6 +721,8 @@ export interface UiProgressProps extends ComponentPropsWithoutRef<"div"> {
   value?: number | null;
   max?: number;
   color?: CategoryColor;
+  variant?: "bar" | "segmented" | "striped";
+  size?: "xs" | "sm" | "md" | "lg";
 }
 
 export function UiProgress({
@@ -728,6 +730,8 @@ export function UiProgress({
   value = null,
   max = 100,
   color,
+  variant = "bar",
+  size = "md",
   className,
   ...props
 }: UiProgressProps) {
@@ -746,6 +750,8 @@ export function UiProgress({
       {...props}
       className={classes("ui-progress", className)}
       data-ui-color={color}
+      data-variant={variant !== "bar" ? variant : undefined}
+      data-size={size !== "md" ? size : undefined}
     >
       <div className="ui-progress-label">
         <span>{label}</span>

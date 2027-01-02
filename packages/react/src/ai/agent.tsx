@@ -160,6 +160,7 @@ export interface UiChatMessageProps extends ComponentPropsWithoutRef<"article"> 
   timestamp?: string;
   status?: "done" | "thinking" | "streaming" | "error";
   align?: "auto" | "left";
+  variant?: "bubble" | "document" | "compact";
   avatarSlot?: ReactNode;
   thinking?: ReactNode;
   citations?: ReactNode;
@@ -173,6 +174,7 @@ export function UiChatMessage({
   timestamp,
   status = "done",
   align = "auto",
+  variant = "bubble",
   avatarSlot,
   thinking,
   citations,
@@ -191,6 +193,7 @@ export function UiChatMessage({
       data-role={role}
       data-status={status}
       data-align={align}
+      data-variant={variant !== "bubble" ? variant : undefined}
     >
       {role !== "system" ? (
         <div className="ui-chat-avatar" aria-hidden="true">

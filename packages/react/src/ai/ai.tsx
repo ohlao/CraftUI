@@ -19,6 +19,7 @@ export interface UiAiComposerProps {
   busy?: boolean;
   disabled?: boolean;
   suggestions?: string[];
+  variant?: "docked" | "floating-pill" | "inline" | "compact";
   tools?: ReactNode;
   attachments?: ReactNode;
   className?: string;
@@ -34,6 +35,7 @@ export function UiAiComposer({
   busy = false,
   disabled = false,
   suggestions = [],
+  variant = "docked",
   tools,
   attachments,
   className,
@@ -45,7 +47,10 @@ export function UiAiComposer({
       onSubmit(value.trim());
   }
   return (
-    <div className={classes("ui-ai-composer", className)}>
+    <div
+      className={classes("ui-ai-composer", className)}
+      data-variant={variant !== "docked" ? variant : undefined}
+    >
       {!!suggestions.length && (
         <div className="ui-ai-suggestions" aria-label="可选提示词">
           {suggestions.map((s) => (

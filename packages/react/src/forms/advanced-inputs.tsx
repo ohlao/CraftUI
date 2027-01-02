@@ -291,6 +291,8 @@ export interface UiMultiSelectProps {
   value?: ReadonlyArray<string>;
   defaultValue?: ReadonlyArray<string>;
   onValueChange?: (vals: string[]) => void;
+  size?: "sm" | "md" | "lg";
+  variant?: "pills" | "cards";
   className?: string;
 }
 
@@ -300,6 +302,8 @@ export function UiMultiSelect({
   value,
   defaultValue = [],
   onValueChange,
+  size = "md",
+  variant = "pills",
   className,
 }: UiMultiSelectProps) {
   const [internal, setInternal] = useState<string[]>([...defaultValue]);
@@ -314,7 +318,12 @@ export function UiMultiSelect({
   };
 
   return (
-    <section className={classes("ui-multi-select", className)} aria-label={label}>
+    <section
+      className={classes("ui-multi-select", className)}
+      data-size={size !== "md" ? size : undefined}
+      data-variant={variant !== "pills" ? variant : undefined}
+      aria-label={label}
+    >
       <header className="ui-endpoint-head">
         <strong style={{ fontSize: "var(--ui-font-caption)" }}>{label}</strong>
         <small style={{ color: "var(--ui-muted)" }}>已选 {current.length}</small>

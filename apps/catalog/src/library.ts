@@ -171,6 +171,13 @@ export const navigationTiers: NavigationTier[] = [
         ids: ["overview"],
       },
       {
+        id: "patterns",
+        primaryId: "patterns",
+        label: "风格画廊",
+        ids: ["patterns"],
+        badge: "8 品类",
+      },
+      {
         id: "cases",
         primaryId: "cases",
         label: "整页样板",
@@ -253,6 +260,7 @@ export const groups = [
   { id: "optical", label: "光学玻璃与 WebGL2", title: "光学玻璃与 WebGL2", description: "凸透镜折射 · 扫光", short: "折射与陀螺仪", count: 6 },
   { id: "studio", label: "栖间空间组件", title: "栖间 · 空间组件", description: "空间场景 · 角色便签", short: "空间与角色", count: 5 },
   { id: "overview", label: "总览与精选", title: "总览与精选", description: "4 主风格 · Core 30", short: "主风格与 Core 30", count: 0 },
+  { id: "patterns", label: "风格画廊", title: "全品类风格画廊", description: "4 轴规格 · 8 大品类多风格同屏选型", short: "8 品类多风格", count: 8 },
   { id: "compose", label: "设计组合器", title: "设计组合器", description: "12 风格 · 14 骨架", short: "风格与骨架", count: 2 },
   { id: "forms", label: "按钮与表单", title: "按钮与表单", description: "输入 · 选择 · 校验", short: "输入与选择", count: 18 },
   { id: "controls", label: "六控件精工", title: "六控件精工", description: "开关 · 分段 · 滑块 · 步进 · 标签 · 验证码", short: "六控件", count: 6 },

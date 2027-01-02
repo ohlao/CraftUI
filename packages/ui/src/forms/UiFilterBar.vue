@@ -21,6 +21,8 @@ withDefaults(
     moreLabel?: string;
     clearLabel?: string;
     label?: string;
+    variant?: "toolbar" | "inline" | "pills" | "embedded";
+    density?: "compact" | "comfortable";
   }>(),
   {
     searchPlaceholder: "搜索…",
@@ -30,6 +32,8 @@ withDefaults(
     moreLabel: "筛选",
     clearLabel: "清空",
     label: "筛选",
+    variant: "toolbar",
+    density: "comfortable",
   },
 );
 
@@ -42,7 +46,12 @@ const moreOpen = ref(false);
 </script>
 
 <template>
-  <section class="ui-filter-bar" :aria-label="label">
+  <section
+    class="ui-filter-bar"
+    :data-variant="variant !== 'toolbar' ? variant : undefined"
+    :data-density="density !== 'comfortable' ? density : undefined"
+    :aria-label="label"
+  >
     <div v-if="$slots.tabs" class="ui-filter-tabs">
       <slot name="tabs" />
     </div>

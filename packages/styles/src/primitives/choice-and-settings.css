@@ -772,3 +772,49 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Wave 1 Settings Section Variants */
+.ui-settings-section[data-variant="inset-grouped"] {
+  padding: var(--ui-space-4) 0;
+  border-top: 0;
+}
+.ui-settings-section[data-variant="inset-grouped"] .ui-settings-section-heading {
+  margin-bottom: var(--ui-space-25);
+  padding-inline: var(--ui-space-2);
+}
+.ui-settings-section[data-variant="inset-grouped"] .ui-settings-section-heading h3 {
+  font-size: var(--ui-font-caption);
+  color: var(--ui-muted);
+  letter-spacing: 0.02em;
+}
+.ui-settings-section[data-variant="inset-grouped"] .ui-settings-section-fields {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-panel-radius);
+  overflow: hidden;
+}
+.ui-settings-section[data-variant="inset-grouped"] .ui-settings-section-fields > * {
+  padding: var(--ui-space-3) var(--ui-space-4);
+}
+.ui-settings-section[data-variant="cards"] {
+  padding: var(--ui-space-5);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-panel-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-sm);
+}
+.ui-settings-section[data-variant="two-column"] {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: var(--ui-space-6);
+  align-items: start;
+}
+.ui-settings-section[data-variant="two-column"] .ui-settings-section-heading {
+  margin-bottom: 0;
+}
+@media (max-width: 768px) {
+  .ui-settings-section[data-variant="two-column"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-4);
+  }
+}

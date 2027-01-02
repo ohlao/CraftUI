@@ -30,8 +30,17 @@ import {
   type ReactSortState,
 } from "../core/table-model.js";
 
+export type UiTableVariant = "surface" | "ghost" | "floating" | "spreadsheet";
+export type UiTableContainer = "card" | "embedded" | "full-bleed";
+export type UiTableDensity = "compact" | "comfortable" | "spacious";
+
 export interface UiTableProps extends ComponentPropsWithoutRef<"table"> {
   caption?: string;
+  variant?: UiTableVariant;
+  container?: UiTableContainer;
+  density?: UiTableDensity;
+  striped?: boolean;
+  responsive?: "scroll" | "stack";
   stickyHeader?: boolean;
   maxHeight?: string | number;
   scrollRef?: Ref<HTMLDivElement>;
@@ -43,6 +52,11 @@ export const UiTable = forwardRef<HTMLTableElement, UiTableProps>(
     {
       className,
       caption,
+      variant = "surface",
+      container = "card",
+      density = "comfortable",
+      striped = false,
+      responsive = "scroll",
       stickyHeader = false,
       maxHeight,
       scrollRef,
@@ -53,7 +67,15 @@ export const UiTable = forwardRef<HTMLTableElement, UiTableProps>(
     ref,
   ) {
     const tableEl = (
-      <table {...props} ref={ref} className={classes("ui-table", className)}>
+      <table
+        {...props}
+        ref={ref}
+        className={classes("ui-table", className)}
+        data-variant={variant !== "surface" ? variant : undefined}
+        data-density={density !== "comfortable" ? density : undefined}
+        data-striped={striped ? "true" : undefined}
+        data-responsive={responsive !== "scroll" ? responsive : undefined}
+      >
         {caption && <caption className="ui-sr-only">{caption}</caption>}
         {children}
       </table>
@@ -70,6 +92,9 @@ export const UiTable = forwardRef<HTMLTableElement, UiTableProps>(
       <div
         ref={scrollRef}
         className="ui-table-scroll"
+        data-variant={variant !== "surface" ? variant : undefined}
+        data-container={container !== "card" ? container : undefined}
+        data-density={density !== "comfortable" ? density : undefined}
         data-sticky-header={stickyHeader || undefined}
         style={scrollStyle}
         tabIndex={0}
@@ -83,6 +108,8 @@ export const UiTable = forwardRef<HTMLTableElement, UiTableProps>(
   },
 );
 
+export type UiPaginationVariant = "full" | "compact" | "simple";
+
 export interface UiPaginationProps {
   total: number;
   page?: number;
@@ -92,6 +119,7 @@ export interface UiPaginationProps {
   defaultPageSize?: number;
   onPageSizeChange?: (pageSize: number) => void;
   pageSizes?: number[];
+  variant?: UiPaginationVariant;
   disabled?: boolean;
   className?: string;
 }
@@ -105,6 +133,7 @@ export function UiPagination({
   defaultPageSize = 10,
   onPageSizeChange,
   pageSizes = [10, 20, 50],
+  variant = "full",
   disabled = false,
   className,
 }: UiPaginationProps) {
@@ -134,15 +163,22 @@ export function UiPagination({
   }
 
   return (
-    <nav className={classes("ui-pagination", className)} aria-label="分页">
-      <span className="ui-pagination-summary">
-        {state.total > 0 ? (state.current - 1) * state.size + 1 : 0}–
-        {Math.min(state.current * state.size, state.total)} / {state.total} 条
-      </span>
-      {pageSizes.length > 0 && (
+    <nav
+      className={classes("ui-pagination", className)}
+      data-variant={variant !== "full" ? variant : undefined}
+      aria-label="分页"
+    >
+      {variant !== "simple" && (
+        <span className="ui-pagination-summary">
+          {state.total > 0 ? (state.current - 1) * state.size + 1 : 0}–
+          {Math.min(state.current * state.size, state.total)} / {state.total} 条
+        </span>
+      )}
+      {variant === "full" && pageSizes.length > 0 && (
         <UiSelect
           value={String(state.size)}
           label="每页"
+          size="sm"
           disabled={disabled}
           options={pageSizes.map((n) => ({ value: String(n), label: String(n) }))}
           onValueChange={(value) => changeSize(Number(value))}
@@ -175,11 +211,18 @@ export function UiPagination({
   );
 }
 
-export interface UiDataTableProps<T extends Record<string, unknown>> {
+export interface UiDataTableProps<T extends object> {
   rows: readonly T[];
   columns: readonly ReactDataColumn<T>[];
-  rowKey: keyof T & string;
-  caption: string;
+  rowKey: (keyof T & string) | ((row: T, index: number) => ReactRowId);
+  caption?: string;
+  variant?: UiTableVariant;
+  container?: UiTableContainer;
+  density?: UiTableDensity;
+  striped?: boolean;
+  responsive?: "scroll" | "stack";
+  paginated?: boolean;
+  paginationVariant?: UiPaginationVariant;
   searchable?: boolean;
   query?: string;
   onQueryChange?: (query: string) => void;
@@ -216,11 +259,18 @@ export interface UiDataTableProps<T extends Record<string, unknown>> {
   className?: string;
 }
 
-export function UiDataTable<T extends Record<string, unknown>>({
+export function UiDataTable<T extends object>({
   rows,
   columns,
   rowKey,
-  caption,
+  caption = "数据表格",
+  variant = "surface",
+  container = "card",
+  density = "comfortable",
+  striped = false,
+  responsive = "scroll",
+  paginated = true,
+  paginationVariant = "full",
   searchable = true,
   query,
   onQueryChange,
@@ -428,7 +478,11 @@ export function UiDataTable<T extends Record<string, unknown>>({
       minWidth: toSize(column.minWidth),
     };
   }
-  const rowIds = visible.map((row) => row[rowKey] as ReactRowId);
+  const getRowId = (row: T, index: number): ReactRowId =>
+    typeof rowKey === "function"
+      ? rowKey(row, index)
+      : ((row as Record<string, unknown>)[rowKey] as ReactRowId);
+  const rowIds = visible.map((row, idx) => getRowId(row, idx));
   const checkedInPage = rowIds.filter((id) => currentSelected.includes(id)).length;
   const allChecked: boolean | "indeterminate" =
     checkedInPage === 0
@@ -450,6 +504,9 @@ export function UiDataTable<T extends Record<string, unknown>>({
   return (
     <section
       className={classes("ui-data-table", className)}
+      data-variant={variant !== "surface" ? variant : undefined}
+      data-container={container !== "card" ? container : undefined}
+      data-density={density !== "comfortable" ? density : undefined}
       aria-label={caption}
       aria-busy={loading || undefined}
     >
@@ -589,6 +646,11 @@ export function UiDataTable<T extends Record<string, unknown>>({
       )}
       <UiTable
         caption={caption}
+        variant={variant}
+        container={container}
+        density={density}
+        striped={striped}
+        responsive={responsive}
         stickyHeader={stickyHeader || virtual}
         maxHeight={maxHeight ?? (virtual ? 384 : undefined)}
         scrollRef={scrollElRef}
@@ -659,7 +721,7 @@ export function UiDataTable<T extends Record<string, unknown>>({
             </tr>
           )}
           {visible.map((row, rowIdx) => {
-            const id = row[rowKey] as ReactRowId;
+            const id = getRowId(row, rowIdx);
             const isSelected = currentSelected.includes(id);
             const isActive = activeRowId != null && activeRowId === id;
             return (
@@ -697,11 +759,12 @@ export function UiDataTable<T extends Record<string, unknown>>({
                   </td>
                 )}
                 {activeColumns.map((column) => {
-                  const val = row[column.key];
+                  const val = (row as Record<string, unknown>)[column.key];
                   return (
                     <td
                       key={column.key}
                       className={column.numeric ? "ui-number" : undefined}
+                      data-label={responsive === "stack" ? column.label : undefined}
                       data-pinned={column.pinned || undefined}
                       style={colStyle(column)}
                     >
@@ -764,11 +827,12 @@ export function UiDataTable<T extends Record<string, unknown>>({
           </div>
         </aside>
       )}
-      {!virtual && (
+      {!virtual && paginated && (
         <UiPagination
           total={totalRows}
           page={pagination.current}
           pageSize={pagination.size}
+          variant={paginationVariant}
           disabled={loading}
           onPageChange={setPage}
           onPageSizeChange={setSize}

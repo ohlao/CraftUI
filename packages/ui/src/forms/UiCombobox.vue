@@ -25,6 +25,8 @@ const props = withDefaults(
     error?: string;
     remote?: boolean;
     name?: string;
+    size?: "sm" | "md" | "lg";
+    variant?: "outline" | "filled" | "ghost";
   }>(),
   { placeholder: "搜索或选择…" },
 );
@@ -68,10 +70,14 @@ function display(value: unknown) {
           if (!value) query = '';
         }
       "
-      ><ComboboxAnchor class="ui-combobox-anchor"
+      ><ComboboxAnchor
+        class="ui-combobox-anchor"
+        :data-size="size && size !== 'md' ? size : undefined"
         ><ComboboxInput
           :id="id"
           class="ui-input"
+          :data-size="size && size !== 'md' ? size : undefined"
+          :data-variant="variant && variant !== 'outline' ? variant : undefined"
           :display-value="display"
           :placeholder="placeholder"
           :aria-invalid="!!error"

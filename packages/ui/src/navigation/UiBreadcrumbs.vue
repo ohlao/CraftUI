@@ -1,15 +1,23 @@
 <script setup lang="ts">
-defineProps<{
-  items: ReadonlyArray<{ label: string; href?: string }>;
-  label?: string;
-}>();
+withDefaults(
+  defineProps<{
+    items: ReadonlyArray<{ label: string; href?: string }>;
+    variant?: "slash" | "chevron" | "pill-back";
+    label?: string;
+  }>(),
+  { variant: "slash" },
+);
 </script>
 <template>
-  <nav :aria-label="label || '当前位置'" class="ui-breadcrumbs">
+  <nav
+    :aria-label="label || '当前位置'"
+    class="ui-breadcrumbs"
+    :data-variant="variant !== 'slash' ? variant : undefined"
+  >
     <ol>
       <li v-for="(item, index) in items" :key="index">
         <span v-if="index" aria-hidden="true" class="ui-breadcrumb-separator"
-          >/</span
+          >{{ variant === "chevron" ? "›" : "/" }}</span
         ><a v-if="item.href && index < items.length - 1" :href="item.href">{{
           item.label
         }}</a

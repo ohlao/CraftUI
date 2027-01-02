@@ -7,6 +7,8 @@ const props = withDefaults(
     value?: number | null;
     max?: number;
     color?: CategoryColor;
+    variant?: "bar" | "segmented" | "striped";
+    size?: "xs" | "sm" | "md" | "lg";
   }>(),
   { max: 100, value: null },
 );
@@ -27,7 +29,12 @@ const percent = computed(() =>
 );
 </script>
 <template>
-  <div class="ui-progress" :data-ui-color="color">
+  <div
+    class="ui-progress"
+    :data-ui-color="color"
+    :data-variant="variant && variant !== 'bar' ? variant : undefined"
+    :data-size="size && size !== 'md' ? size : undefined"
+  >
     <div class="ui-progress-label">
       <span>{{ label }}</span
       ><span>{{

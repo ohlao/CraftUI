@@ -272,6 +272,9 @@ export interface UiMetricBarChartProps {
   unit?: string;
   showValues?: boolean;
   showLegend?: boolean;
+  chrome?: "card" | "bare" | "embedded";
+  size?: "sm" | "md" | "lg";
+  legend?: "top" | "bottom" | "inline" | "none";
   emptyText?: string;
   ariaLabel?: string;
   className?: string;
@@ -289,6 +292,9 @@ export function UiMetricBarChart({
   unit = "",
   showValues = true,
   showLegend = true,
+  chrome = "bare",
+  size = "md",
+  legend = "top",
   emptyText = "暂无对比数据",
   ariaLabel,
   className,
@@ -311,7 +317,13 @@ export function UiMetricBarChart({
   const barW = Math.min(34, Math.max(6, (groupW * 0.62 - (sCount - 1) * 3) / sCount));
 
   return (
-    <figure className={classes("ui-mbar", className)} aria-label={ariaLabel || "柱状对比图"}>
+    <figure
+      className={classes("ui-mbar", className)}
+      data-chrome={chrome !== "bare" ? chrome : undefined}
+      data-size={size !== "md" ? size : undefined}
+      data-legend={legend !== "top" ? legend : undefined}
+      aria-label={ariaLabel || "柱状对比图"}
+    >
       {showLegend && layout.series.length > 1 ? (
         <div className="ui-viz-legend">
           {layout.series.map((s) => (
@@ -438,6 +450,9 @@ export interface UiTrendChartProps {
   referenceLine?: { value: number; label?: string };
   showGrid?: boolean;
   showLegend?: boolean;
+  chrome?: "card" | "bare" | "embedded";
+  size?: "sm" | "md" | "lg";
+  legend?: "top" | "bottom" | "inline" | "none";
   emptyText?: string;
   ariaLabel?: string;
   className?: string;
@@ -451,6 +466,9 @@ export function UiTrendChart({
   referenceLine,
   showGrid = true,
   showLegend = true,
+  chrome = "bare",
+  size = "md",
+  legend = "top",
   emptyText = "暂无趋势数据",
   ariaLabel,
   className,
@@ -500,6 +518,9 @@ export function UiTrendChart({
   return (
     <figure
       className={classes("ui-trend", className)}
+      data-chrome={chrome !== "bare" ? chrome : undefined}
+      data-size={size !== "md" ? size : undefined}
+      data-legend={legend !== "top" ? legend : undefined}
       tabIndex={0}
       aria-label={ariaLabel || "时序趋势图"}
       onKeyDown={onKeyDown}

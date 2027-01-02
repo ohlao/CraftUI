@@ -57,10 +57,14 @@ export type Material = "solid" | "frosted" | "glass" | "liquid";
 export type Decoration = "none" | "gradient" | "fluted" | "grid" | "paper" | "brushed" | "halftone" | "aurora";
 export type ButtonFeel = "standard" | "tactile" | "flat" | "stamp";
 export type MotionPreset = "standard" | "crisp" | "soft" | "none";
+export type UiControlSize = "sm" | "md" | "lg";
+export type UiDensity = "compact" | "comfortable" | "spacious";
+export type UiSurfaceContainer = "card" | "embedded" | "full-bleed";
+export type UiInputVariant = "outline" | "filled" | "ghost" | "underline";
 export interface TokenOptions {
   skin?: "console" | "workspace" | "warm";
   mode?: "light" | "dark";
-  density?: "comfortable" | "compact";
+  density?: UiDensity;
   palette?: Palette;
   design?: DesignStyle;
   font?: FontFamily;

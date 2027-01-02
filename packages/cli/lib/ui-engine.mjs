@@ -84,6 +84,8 @@ export const TIER1_CORE_COMPONENTS = Object.freeze([
   "UiPagination",
   "UiCommand",
   "UiDataTable",
+  "UiList",
+  "UiCollectionToolbar",
   "UiBadge",
   "UiAlert",
   "UiToastProvider",
@@ -118,6 +120,127 @@ export const TIER2_WORKBENCH_COMPONENTS = Object.freeze([
 const TIER1_CORE_SET = new Set(TIER1_CORE_COMPONENTS);
 const TIER2_WORKBENCH_SET = new Set(TIER2_WORKBENCH_COMPONENTS);
 const TIER_RANK = { tier1: 1, tier2: 2, tier3: 3 };
+
+export const ORTHOGONAL_AXES = Object.freeze({
+  size: ["sm", "md", "lg"],
+  density: ["compact", "comfortable", "spacious"],
+  container: ["card", "embedded", "full-bleed"],
+  inputVariant: ["outline", "filled", "ghost", "underline"],
+});
+
+export const PATTERN_FAMILIES = Object.freeze([
+  {
+    id: "shell-navigation",
+    label: "应用框架与导航",
+    components: {
+      UiAppShell: { variant: ["sidebar-fixed", "top-nav", "hybrid", "desktop-inset"] },
+      UiTopbar: { variant: ["solid", "frosted", "floating-pill", "minimal"] },
+      UiPageHeader: { variant: ["standard", "compact", "split", "hero"] },
+      UiSidebarNav: { variant: ["classic", "floating-islands", "frameless", "magnetic-rail", "spatial-capsule", "fluid-ribbon"] },
+      UiTabs: { variant: ["line", "segment", "folder"], size: ["sm", "md"] },
+      UiBreadcrumbs: { variant: ["slash", "chevron", "pill-back"] },
+    },
+  },
+  {
+    id: "collection-list",
+    label: "集合、表格与列表",
+    components: {
+      UiDataTable: { variant: ["surface", "ghost", "floating", "spreadsheet"], container: ["card", "embedded", "full-bleed"], density: ["compact", "comfortable", "spacious"], responsive: ["scroll", "stack"] },
+      UiList: { variant: ["stacked", "inset-grouped", "linear", "card-grid", "feed"], density: ["compact", "comfortable", "spacious"], container: ["card", "embedded", "full-bleed"] },
+      UiCollectionToolbar: { variant: ["bar", "embedded", "minimal"], views: ["table", "list", "grid"] },
+      UiFilterBar: { variant: ["toolbar", "inline", "pills", "embedded"], density: ["compact", "comfortable"] },
+      UiPagination: { variant: ["full", "compact", "simple"] },
+    },
+  },
+  {
+    id: "forms-inputs",
+    label: "表单与输入控件",
+    components: {
+      UiInput: { size: ["sm", "md", "lg"], variant: ["outline", "filled", "ghost", "underline"], layout: ["vertical", "horizontal", "inline", "settings-row"] },
+      UiSelect: { size: ["sm", "md", "lg"], variant: ["outline", "filled", "ghost"], layout: ["vertical", "horizontal", "inline", "settings-row"] },
+      UiTextarea: { size: ["sm", "md", "lg"], variant: ["outline", "filled", "ghost"] },
+      UiCheckbox: { size: ["sm", "md", "lg"] },
+      UiField: { layout: ["vertical", "horizontal", "inline", "settings-row"] },
+      UiSettingsSection: { variant: ["divided", "inset-grouped", "cards", "two-column"] },
+    },
+  },
+  {
+    id: "cards-metrics",
+    label: "卡片与指标数据",
+    components: {
+      UiPanel: { variant: ["elevated", "outline", "soft", "ghost"], padding: ["none", "sm", "md", "lg"] },
+      UiCraftCard: { variant: ["elevated", "outline", "soft", "glass", "interactive"], padding: ["none", "sm", "md", "lg"] },
+      UiStatCard: { variant: ["card", "strip", "kpi", "quota", "spark", "hero"], container: ["card", "embedded"] },
+      UiMetadataList: { variant: ["grid", "striped", "inline", "compact"] },
+    },
+  },
+  {
+    id: "overlays-menus",
+    label: "浮层、抽屉与菜单",
+    components: {
+      UiDialog: { size: ["sm", "md", "lg", "xl", "full"], variant: ["default", "confirm", "form", "media"] },
+      UiDrawer: { size: ["sm", "md", "lg", "wide"], variant: ["docked", "floating", "sheet"] },
+      UiDropdownMenu: { density: ["compact", "comfortable"], surface: ["solid", "glass"] },
+    },
+  },
+  {
+    id: "feedback-status",
+    label: "反馈与状态",
+    components: {
+      UiAlert: { variant: ["soft", "outline", "solid", "accent-bar", "banner"] },
+      UiEmptyState: { variant: ["page", "card", "inline"], size: ["sm", "md", "lg"] },
+      UiProgress: { variant: ["bar", "segmented", "striped"], size: ["xs", "sm", "md", "lg"] },
+      UiBadge: { variant: ["pill", "dot", "compound", "quiet"] },
+    },
+  },
+  {
+    id: "charts-viz",
+    label: "图表与数据微件",
+    components: {
+      UiChartCard: { chrome: ["card", "bare", "embedded"], size: ["sm", "md", "lg"], legendPosition: ["top", "bottom", "inline", "none"] },
+      UiTrendChart: { chrome: ["card", "bare", "embedded"], size: ["sm", "md", "lg"], legend: ["top", "bottom", "inline", "none"] },
+      UiMetricBarChart: { chrome: ["card", "bare", "embedded"], size: ["sm", "md", "lg"], legend: ["top", "bottom", "inline", "none"] },
+      UiKineticRing: { chrome: ["card", "bare", "embedded"], size: ["sm", "md", "lg"], legend: ["top", "bottom", "inline", "none"] },
+    },
+  },
+  {
+    id: "ai-auth",
+    label: "AI 与登录页",
+    components: {
+      UiAiComposer: { variant: ["docked", "floating-pill", "inline", "compact"] },
+      UiChatMessage: { variant: ["bubble", "document", "compact"] },
+      UiAuthLayout: { variant: ["split", "centered", "minimal", "glass-stage"] },
+    },
+  },
+]);
+
+export const PROJECT_ARCHETYPE_RECIPES = Object.freeze({
+  "ops-monitor": {
+    label: "运维监控 / 开发者控制台",
+    themePack: "ink",
+    recipe: "UiDataTable(variant='floating', density='compact') + UiList(variant='linear') + UiDrawer(variant='floating') + UiAlert(variant='accent-bar')",
+  },
+  "desktop-settings": {
+    label: "桌面客户端 / 偏好设置",
+    themePack: "liquid",
+    recipe: "UiAppShell(variant='desktop-inset') + UiList(variant='inset-grouped') + UiSettingsSection(variant='inset-grouped') + UiDrawer(variant='sheet')",
+  },
+  "clinical-high-density": {
+    label: "临床排台 / 高密企业台账",
+    themePack: "base",
+    recipe: "UiDataTable(variant='spreadsheet', density='compact', container='embedded') + UiList(variant='feed') + UiPageHeader(variant='compact') + UiDialog(variant='form')",
+  },
+  "modern-saas": {
+    label: "现代 SaaS / API 计费平台",
+    themePack: "paper",
+    recipe: "UiCollectionToolbar(views=['table','list','grid']) + UiDataTable(variant='ghost') + UiList(variant='card-grid') + UiStatCard(variant='quota')",
+  },
+  "ai-workbench": {
+    label: "AI 助手与多智能体工作台",
+    themePack: "frost-gold",
+    recipe: "UiChatMessage(variant='document') + UiAiComposer(variant='floating-pill') + UiList(variant='feed') + UiDrawer(variant='floating')",
+  },
+});
 
 export const EXTERNAL_MOTION_ALIASES = Object.freeze({
   UiButton: ["uiarc", "uiarc.dev", "arc-ui", "soundcn", "tactile-sound", "web-haptics", "haptics", "squircle", "hold-to-confirm", "action-swap", "触觉震动"],
@@ -1411,25 +1534,26 @@ export function runDoctor() {
   // Budgets raised in v1.33.0 (P1/P2 gaps + 8 charts), v1.41.0 (+10 kinetic UiBottomNav engines),
   // and v1.42.0 (disjoint modular CSS slices & code-split Vue layered subpath chunks).
   const budgetSpecs = [
-    { id: "tokens/tokens.css", files: [path.join(root, "packages/tokens/tokens.css")], maxRawBytes: 36 * 1024, maxGzipBytes: 10 * 1024 },
-    { id: "styles/primitives.css", files: [path.join(root, "packages/styles/primitives.css")], maxRawBytes: 184 * 1024, maxGzipBytes: 32 * 1024 },
-    // v26.1231.2: +12KB raw on domain.css for UiFunnelChart, UiStepper dots, UiFilterBar tabs/count, UiWorkspaceCustomizer, UiExpandableCard, and UiDotMatrixNumber.
-    { id: "styles/domain.css", files: [path.join(root, "packages/styles/domain.css")], maxRawBytes: 132 * 1024, maxGzipBytes: 24 * 1024 },
+    { id: "tokens/tokens.css", files: [path.join(root, "packages/tokens/tokens.css")], maxRawBytes: 38 * 1024, maxGzipBytes: 11 * 1024 },
+    // v27.102.4: Wave 1-3 full-system 4-axis variants + UiList (5 variants) + UiCollectionToolbar + UiDataTable (4 variants).
+    { id: "styles/primitives.css", files: [path.join(root, "packages/styles/primitives.css")], maxRawBytes: 204 * 1024, maxGzipBytes: 36 * 1024 },
+    // v27.102.4: +8KB raw on domain.css for Shell/Topbar/PageHeader/StatCard/ChartCard/FilterBar/Chart chrome variants.
+    { id: "styles/domain.css", files: [path.join(root, "packages/styles/domain.css")], maxRawBytes: 140 * 1024, maxGzipBytes: 26 * 1024 },
     { id: "styles/micro.css", files: [path.join(root, "packages/styles/micro.css")], maxRawBytes: 80 * 1024, maxGzipBytes: 18 * 1024 },
-    // v26.1231.2: +16KB raw / +2KB gzip on core.css for P0 optical buttons, UiFunnelChart, UiStepper dots, UiDataTable/UiDrawer, UiWorkspaceCustomizer, UiExpandableCard, and UiDotMatrixNumber.
-    { id: "styles/core.css", files: [path.join(root, "packages/styles/core.css")], maxRawBytes: 372 * 1024, maxGzipBytes: 58 * 1024 },
+    // v27.102.4: core.css union of primitives + domain + micro with full 8-family variant system.
+    { id: "styles/core.css", files: [path.join(root, "packages/styles/core.css")], maxRawBytes: 408 * 1024, maxGzipBytes: 64 * 1024 },
     { id: "styles/languages.css", files: [path.join(root, "packages/styles/languages.css")], maxRawBytes: 68 * 1024, maxGzipBytes: 14 * 1024 },
-    { id: "styles/effects.css", files: [path.join(root, "packages/styles/effects.css")], maxRawBytes: 64 * 1024, maxGzipBytes: 14 * 1024 },
-    { id: "styles/ai.css", files: [path.join(root, "packages/styles/ai.css")], maxRawBytes: 62 * 1024, maxGzipBytes: 12 * 1024 },
-    // v1.45.0: +4KB raw on kinetic.css for tokenized liquid porcelain hairlines & UiRollingNumber align; gzip cap unchanged.
-    { id: "styles/kinetic.css", files: [path.join(root, "packages/styles/kinetic.css")], maxRawBytes: 60 * 1024, maxGzipBytes: 10 * 1024 },
+    { id: "styles/effects.css", files: [path.join(root, "packages/styles/effects.css")], maxRawBytes: 66 * 1024, maxGzipBytes: 15 * 1024 },
+    { id: "styles/ai.css", files: [path.join(root, "packages/styles/ai.css")], maxRawBytes: 64 * 1024, maxGzipBytes: 13 * 1024 },
+    // v27.102.4: +4KB raw on kinetic.css for CraftCard & KineticRing variant/chrome switches.
+    { id: "styles/kinetic.css", files: [path.join(root, "packages/styles/kinetic.css")], maxRawBytes: 64 * 1024, maxGzipBytes: 11 * 1024 },
     { id: "styles/desktop-shell.css", files: [path.join(root, "packages/styles/desktop-shell.css")], maxRawBytes: 28 * 1024, maxGzipBytes: 6 * 1024 },
     { id: "effects/index.js", files: [path.join(root, "packages/effects/index.js")], maxRawBytes: 80 * 1024, maxGzipBytes: 22 * 1024 },
     { id: "stream/index.js", files: [path.join(root, "packages/stream/index.js")], maxRawBytes: 16 * 1024, maxGzipBytes: 6 * 1024 },
-    // v26.1231.2: +28KB raw / +4KB gzip on ui/dist for UiFunnelChart, UiStepper dots, UiDataTable/UiDrawer upgrades, UiWorkspaceCustomizer, UiExpandableCard, and UiDotMatrixNumber.
-    { id: "ui/dist/*.js", files: collectJsFiles(path.join(root, "packages/ui/dist")), maxRawBytes: 796 * 1024, maxGzipBytes: 192 * 1024 },
-    // v26.1231.2: +28KB raw on react/dist for full React parity on all 610 components.
-    { id: "react/dist/**/*.js", files: collectJsFiles(path.join(root, "packages/react/dist")), maxRawBytes: 856 * 1024, maxGzipBytes: 180 * 1024 },
+    // v27.102.4: +36KB raw / +12KB gzip on ui/dist for UiList, UiCollectionToolbar & 8-family variant props.
+    { id: "ui/dist/*.js", files: collectJsFiles(path.join(root, "packages/ui/dist")), maxRawBytes: 832 * 1024, maxGzipBytes: 204 * 1024 },
+    // v27.102.4: +36KB raw / +10KB gzip on react/dist for full React parity on UiList, UiCollectionToolbar & 8-family variants.
+    { id: "react/dist/**/*.js", files: collectJsFiles(path.join(root, "packages/react/dist")), maxRawBytes: 892 * 1024, maxGzipBytes: 190 * 1024 },
   ];
 
   const missingArtifacts = budgetSpecs
@@ -1832,8 +1956,8 @@ export function runBrief({ framework, page = "landing", design } = {}) {
   const resolvedDesign = design ?? defaultDesignByPage[page];
   const recommendedByPage = {
     landing: ["UiTheme", "UiAppearancePicker", "UiLocaleSwitcher", "UiBackdrop", "UiCtaBand", "UiSiteFooter", "UiButton", "UiBadge", "UiMotionSurface"],
-    admin: ["UiTheme", "UiAppearancePicker", "UiPageHeader", "UiPanel", "UiButton", "UiCommand", "UiShortcutKey", "UiStatCard", "UiFilterBar", "UiDateRangePicker", "UiDataTable", "UiPagination", "UiTabs", "UiDialog", "UiDrawer", "UiPopconfirm", "UiAlert", "UiBadge", "UiToastProvider", "UiEmptyState", "UiAsyncState", "UiMetadataList", "UiTaskLifecycleBadge"],
-    settings: ["UiTheme", "UiAppearancePicker", "UiLocaleSwitcher", "UiSettingsSection", "UiPanel", "UiInput", "UiSelect", "UiSwitch", "UiRadioGroup", "UiNumberInput", "UiButton", "UiAlert", "UiToastProvider", "UiTaskLifecycleBadge"],
+    admin: ["UiTheme", "UiAppearancePicker", "UiPageHeader", "UiPanel", "UiButton", "UiCommand", "UiShortcutKey", "UiStatCard", "UiFilterBar", "UiCollectionToolbar", "UiDateRangePicker", "UiDataTable", "UiList", "UiPagination", "UiTabs", "UiDialog", "UiDrawer", "UiPopconfirm", "UiAlert", "UiBadge", "UiToastProvider", "UiEmptyState", "UiAsyncState", "UiMetadataList", "UiTaskLifecycleBadge"],
+    settings: ["UiTheme", "UiAppearancePicker", "UiLocaleSwitcher", "UiSettingsSection", "UiList", "UiPanel", "UiInput", "UiSelect", "UiSwitch", "UiRadioGroup", "UiNumberInput", "UiButton", "UiAlert", "UiToastProvider", "UiTaskLifecycleBadge"],
     ai: ["UiTheme", "UiAppearancePicker", "UiPresenceOrb", "UiVoicePicker", "UiVoiceCallBar", "UiAgentShell", "UiAgentPlanBar", "UiChatMessage", "UiThinkingBlock", "UiCodeBlock", "UiSlashCommandMenu", "UiMessageFeedback", "UiApprovalCard", "UiCitationList", "UiAiComposer", "UiAiSuggestion", "UiToolActivity", "UiTaskLog"],
     auth: ["UiTheme", "UiAuthLayout", "UiBackdrop", "UiAuthCharacters", "UiGlowBorder", "UiInput", "UiButton", "UiAlert"],
   };
@@ -1984,6 +2108,12 @@ export function runBrief({ framework, page = "landing", design } = {}) {
     `## 8. 像素级视觉词搭配、液态玻璃纪律与全尺寸自适应`,
     ...visualGrammar.map((item) => `- ${item}`),
     ...adaptiveGuide.map((item) => `- ${item}`),
+    "",
+    "## 9. 全品类 4 轴规格与多风格配方（直接按项目气质选 `variant`/`size`/`density`/`container`）",
+    "- **统一正交 4 轴**：`size` (`sm`/`md`/`lg`) · `density` (`compact`/`comfortable`/`spacious`) · `container` (`card`/`embedded`/`full-bleed`) · `variant`（品类多风格）。",
+    ...Object.entries(PROJECT_ARCHETYPE_RECIPES).map(
+      ([id, rec]) => `- **${rec.label}**（\`${id}\` · 默认主题 \`${rec.themePack}\`）：\`${rec.recipe}\``,
+    ),
   ];
   const prompt = briefLines.join("\n");
   return okResult(
@@ -2001,6 +2131,9 @@ export function runBrief({ framework, page = "landing", design } = {}) {
       adaptiveGuide,
       decisionLedgerColumns,
       priorityHierarchy,
+      orthogonalAxes: ORTHOGONAL_AXES,
+      patternFamilies: PATTERN_FAMILIES,
+      projectArchetypeRecipes: PROJECT_ARCHETYPE_RECIPES,
       externalMotionGuidance: EXTERNAL_MOTION_GUIDANCE,
       styleLayers: [...styleLayers],
       components,

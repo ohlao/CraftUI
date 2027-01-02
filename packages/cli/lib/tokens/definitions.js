@@ -101,6 +101,9 @@ export const definitions = {
     "font-title": "22px",
     "font-2xl": "26px",
     "control": "36px",
+    "control-sm": "32px",
+    "control-md": "36px",
+    "control-lg": "44px",
     "row": "48px",
     "inset": "20px",
     "icon-sm": "16px",
@@ -1306,6 +1309,11 @@ export const definitions = {
     "control": "32px",
     "row": "40px",
     "inset": "14px"
+  },
+  "spacious": {
+    "control": "42px",
+    "row": "56px",
+    "inset": "24px"
   },
   "breakpoints": {
     "xs": "360px",

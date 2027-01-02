@@ -652,6 +652,9 @@ export interface UiKineticRingProps {
   centerSub?: string;
   formatValue?: (val: number) => string;
   feel?: KineticFeel;
+  chrome?: "card" | "bare" | "embedded";
+  size?: "sm" | "md" | "lg";
+  legend?: "top" | "bottom" | "inline" | "none";
   emptyText?: string;
   className?: string;
 }
@@ -663,6 +666,9 @@ export function UiKineticRing({
   centerSub,
   formatValue = (v) => formatCompactMetric(v, 2),
   feel = "fluid",
+  chrome = "bare",
+  size = "md",
+  legend = "bottom",
   emptyText = "暂无结构数据",
   className,
 }: UiKineticRingProps) {
@@ -688,6 +694,9 @@ export function UiKineticRing({
     <div
       className={classes("ui-kring", className)}
       data-feel={feel}
+      data-chrome={chrome !== "bare" ? chrome : undefined}
+      data-size={size !== "md" ? size : undefined}
+      data-legend={legend !== "bottom" ? legend : undefined}
       onPointerLeave={() => setActiveId(null)}
     >
       <div className="ui-kring-visual" role="img" aria-label={`${centerLabel}占比环图`}>

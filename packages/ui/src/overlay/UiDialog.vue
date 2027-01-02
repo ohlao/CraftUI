@@ -19,6 +19,8 @@ const props = defineProps<{
   preventClose?: boolean;
   returnFocus?: HTMLElement | null;
   placement?: "center" | "right" | "bottom";
+  size?: "sm" | "md" | "lg" | "xl" | "full" | "wide";
+  variant?: "default" | "confirm" | "form" | "media" | "docked" | "floating" | "sheet";
 }>();
 const emit = defineEmits<{ closeRequest: [] }>();
 const theme = useUiTheme();
@@ -58,6 +60,8 @@ function restoreFocus(event: Event) {
         <DialogContent
           class="ui-dialog"
           :data-placement="placement || 'center'"
+          :data-size="size && size !== 'md' ? size : undefined"
+          :data-variant="variant && variant !== 'default' && variant !== 'docked' ? variant : undefined"
           v-bind="description ? {} : { 'aria-describedby': undefined }"
           @close-auto-focus="restoreFocus"
         >

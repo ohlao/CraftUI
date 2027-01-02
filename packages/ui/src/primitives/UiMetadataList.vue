@@ -8,13 +8,18 @@ withDefaults(
   defineProps<{
     items: ReadonlyArray<MetadataItem>;
     label: string;
+    variant?: "grid" | "striped" | "inline" | "compact";
     emptyText?: string;
   }>(),
-  { emptyText: "未提供" },
+  { variant: "grid", emptyText: "未提供" },
 );
 </script>
 <template>
-  <dl class="ui-metadata-list" :aria-label="label">
+  <dl
+    class="ui-metadata-list"
+    :data-variant="variant !== 'grid' ? variant : undefined"
+    :aria-label="label"
+  >
     <div v-for="item in items" :key="item.id">
       <dt>{{ item.label }}</dt>
       <dd>

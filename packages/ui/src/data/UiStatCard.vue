@@ -27,7 +27,8 @@ const props = withDefaults(
     hint?: string;
     loading?: boolean;
     emphasis?: "default" | "primary" | "inverse";
-    variant?: "card" | "strip";
+    variant?: "card" | "strip" | "kpi" | "quota" | "spark" | "hero";
+    container?: "card" | "embedded";
     sparkline?: ReadonlyArray<number>;
     sparkVariant?: "area" | "dots" | "ticks";
     sparkFocusRange?: readonly [number, number];
@@ -131,6 +132,7 @@ const resolvedSyncedAt = computed(
     class="ui-stat-card"
     :data-emphasis="emphasis"
     :data-variant="variant"
+    :data-container="container && container !== 'card' ? container : undefined"
     :data-status="resolvedStatus"
     :data-ui-color="color"
     :aria-busy="loading || undefined"

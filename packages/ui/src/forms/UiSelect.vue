@@ -10,16 +10,21 @@ const props = defineProps<{
   placeholder?: string;
   required?: boolean;
   hideLabel?: boolean;
+  size?: "sm" | "md" | "lg";
+  variant?: "outline" | "filled" | "ghost";
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
 }>();
 const id = useId();
 const describedby = computed(() => (props.error || props.hint ? `${id}-help` : undefined));
 </script>
 <template>
-  <div class="ui-field">
+  <div class="ui-field" :data-layout="layout && layout !== 'vertical' ? layout : undefined">
     <label :for="id" :class="{ 'ui-sr-only': hideLabel }">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label
     ><select
       v-bind="$attrs"
       class="ui-input"
+      :data-size="size && size !== 'md' ? size : undefined"
+      :data-variant="variant && variant !== 'outline' ? variant : undefined"
       :id="id"
       v-model="model"
       :required="required"

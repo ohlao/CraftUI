@@ -37,6 +37,7 @@ export interface UiFieldProps {
   required?: boolean;
   hideLabel?: boolean;
   htmlFor?: string;
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
   className?: string;
   children: ReactNode | ((ctx: UiFieldContext) => ReactNode);
 }
@@ -48,6 +49,7 @@ export function UiField({
   required,
   hideLabel,
   htmlFor,
+  layout = "vertical",
   className,
   children,
 }: UiFieldProps) {
@@ -56,7 +58,10 @@ export function UiField({
   const describedby = error || hint ? `${id}-help` : undefined;
   const invalid = Boolean(error);
   return (
-    <div className={classes("ui-field", className)}>
+    <div
+      className={classes("ui-field", className)}
+      data-layout={layout !== "vertical" ? layout : undefined}
+    >
       <label htmlFor={id} className={hideLabel ? "ui-sr-only" : undefined}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
@@ -77,10 +82,15 @@ export function UiField({
   );
 }
 
-export interface UiInputProps extends ComponentPropsWithoutRef<"input"> {
+export interface UiInputProps
+  extends Omit<ComponentPropsWithoutRef<"input">, "size"> {
   label?: string;
   hint?: string;
   error?: string;
+  size?: "sm" | "md" | "lg";
+  variant?: "outline" | "filled" | "ghost" | "underline";
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
+  htmlSize?: number;
   onValueChange?: (value: string) => void;
 }
 
@@ -91,6 +101,10 @@ export const UiInput = forwardRef<HTMLInputElement, UiInputProps>(
       label,
       hint,
       error,
+      size = "md",
+      variant = "outline",
+      layout = "vertical",
+      htmlSize,
       id,
       onValueChange,
       onChange,
@@ -121,7 +135,10 @@ export const UiInput = forwardRef<HTMLInputElement, UiInputProps>(
         {...props}
         ref={ref}
         id={label ? inputId : id}
+        size={htmlSize}
         className={classes("ui-input", shaking && "ui-shake", className)}
+        data-size={size !== "md" ? size : undefined}
+        data-variant={variant !== "outline" ? variant : undefined}
         onAnimationEnd={(event) => {
           setShaking(false);
           onAnimationEnd?.(event);
@@ -141,6 +158,7 @@ export const UiInput = forwardRef<HTMLInputElement, UiInputProps>(
         hint={hint}
         error={error}
         required={props.required}
+        layout={layout}
         htmlFor={inputId}
       >
         {inputEl}
@@ -153,12 +171,27 @@ export interface UiTextareaProps extends ComponentPropsWithoutRef<"textarea"> {
   label?: string;
   hint?: string;
   error?: string;
+  size?: "sm" | "md" | "lg";
+  variant?: "outline" | "filled" | "ghost";
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
   onValueChange?: (value: string) => void;
 }
 
 export const UiTextarea = forwardRef<HTMLTextAreaElement, UiTextareaProps>(
   function UiTextarea(
-    { className, label, hint, error, id, onValueChange, onChange, ...props },
+    {
+      className,
+      label,
+      hint,
+      error,
+      size = "md",
+      variant = "outline",
+      layout = "vertical",
+      id,
+      onValueChange,
+      onChange,
+      ...props
+    },
     ref,
   ) {
     const generatedId = useId();
@@ -172,6 +205,8 @@ export const UiTextarea = forwardRef<HTMLTextAreaElement, UiTextareaProps>(
         ref={ref}
         id={label ? textareaId : id}
         className={classes("ui-input ui-textarea", className)}
+        data-size={size !== "md" ? size : undefined}
+        data-variant={variant !== "outline" ? variant : undefined}
         aria-describedby={describedby}
         aria-invalid={props["aria-invalid"] ?? (error ? true : undefined)}
         onChange={(event) => {
@@ -187,6 +222,7 @@ export const UiTextarea = forwardRef<HTMLTextAreaElement, UiTextareaProps>(
         hint={hint}
         error={error}
         required={props.required}
+        layout={layout}
         htmlFor={textareaId}
       >
         {areaEl}
@@ -196,13 +232,16 @@ export const UiTextarea = forwardRef<HTMLTextAreaElement, UiTextareaProps>(
 );
 
 export interface UiSelectProps
-  extends Omit<ComponentPropsWithoutRef<"select">, "onChange"> {
+  extends Omit<ComponentPropsWithoutRef<"select">, "onChange" | "size"> {
   label: string;
   options: ReadonlyArray<UiOption>;
   hint?: string;
   error?: string;
   placeholder?: string;
   hideLabel?: boolean;
+  size?: "sm" | "md" | "lg";
+  variant?: "outline" | "filled" | "ghost";
+  layout?: "vertical" | "horizontal" | "inline" | "settings-row";
   portal?: boolean;
   align?: "start" | "end";
   renderOption?: (
@@ -249,6 +288,9 @@ export const UiSelect = forwardRef<HTMLSelectElement, UiSelectProps>(
       error,
       placeholder,
       hideLabel,
+      size = "md",
+      variant = "outline",
+      layout = "vertical",
       portal = false,
       align = "start",
       renderOption,
@@ -406,6 +448,7 @@ export const UiSelect = forwardRef<HTMLSelectElement, UiSelectProps>(
           error={error}
           required={props.required}
           hideLabel={hideLabel}
+          layout={layout}
           htmlFor={selectId}
         >
           {props.name ? (
@@ -423,6 +466,8 @@ export const UiSelect = forwardRef<HTMLSelectElement, UiSelectProps>(
             aria-invalid={error ? true : undefined}
             disabled={props.disabled}
             className={classes("ui-input", "ui-combobox-select-trigger", className)}
+            data-size={size !== "md" ? size : undefined}
+            data-variant={variant !== "outline" ? variant : undefined}
             onClick={() => {
               if (props.disabled) return;
               if (open) {
@@ -527,6 +572,7 @@ export const UiSelect = forwardRef<HTMLSelectElement, UiSelectProps>(
         error={error}
         required={props.required}
         hideLabel={hideLabel}
+        layout={layout}
         htmlFor={selectId}
       >
         <select
@@ -534,6 +580,8 @@ export const UiSelect = forwardRef<HTMLSelectElement, UiSelectProps>(
           ref={ref}
           id={selectId}
           className={classes("ui-input", className)}
+          data-size={size !== "md" ? size : undefined}
+          data-variant={variant !== "outline" ? variant : undefined}
           aria-describedby={describedby}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
@@ -573,6 +621,7 @@ export interface UiCheckboxProps {
   name?: string;
   value?: string;
   required?: boolean;
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
@@ -586,6 +635,7 @@ export function UiCheckbox({
   name,
   value = "on",
   required = false,
+  size = "md",
   className,
 }: UiCheckboxProps) {
   const id = useId();
@@ -606,7 +656,10 @@ export function UiCheckbox({
   }
 
   return (
-    <div className={classes("ui-check-field", className)}>
+    <div
+      className={classes("ui-check-field", className)}
+      data-size={size !== "md" ? size : undefined}
+    >
       <button
         id={id}
         type="button"
@@ -614,6 +667,7 @@ export function UiCheckbox({
         aria-checked={current === "indeterminate" ? "mixed" : Boolean(current)}
         aria-required={required || undefined}
         data-state={state}
+        data-size={size !== "md" ? size : undefined}
         disabled={disabled}
         className="ui-checkbox"
         onClick={toggle}
@@ -799,6 +853,7 @@ export function UiRadioGroup({
 export interface UiSettingsSectionProps {
   title: string;
   description?: string;
+  variant?: "divided" | "inset-grouped" | "cards" | "two-column";
   children?: ReactNode;
   className?: string;
 }
@@ -806,6 +861,7 @@ export interface UiSettingsSectionProps {
 export function UiSettingsSection({
   title,
   description,
+  variant = "divided",
   children,
   className,
 }: UiSettingsSectionProps) {
@@ -813,6 +869,7 @@ export function UiSettingsSection({
   return (
     <section
       className={classes("ui-settings-section", className)}
+      data-variant={variant !== "divided" ? variant : undefined}
       aria-labelledby={id}
     >
       <div className="ui-settings-section-heading">

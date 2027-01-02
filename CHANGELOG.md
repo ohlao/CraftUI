@@ -5,6 +5,28 @@ All notable changes to **Craft UI** (`@ai-design-system/*`, by OHLao) are docume
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to Calendar Versioning (`YY.MDD.N`, strict SemVer 2.0.0 without leading month zero — e.g. `26.1230.4` → `27.101.1`, lockstep across all 6 `@ai-design-system/*` packages; migrated from `1.45.4`).
 
+## [27.102.4] - 2027-01-02
+
+### Added & Changed (Full-System 4 Orthogonal Axes × 8 Core Families Multi-Variant Architecture, `UiList`, `UiCollectionToolbar`, Workshop Pattern Gallery & MCP Archetype Recipes)
+
+- **L0 Orthogonal Axes (`packages/tokens/tokens.json`, `runtime.js`, `index.d.ts`)**:
+  - Added unified `size` control-height tokens (`--ui-control-sm: 32px`, `--ui-control-md: 36px`, `--ui-control-lg: 44px`), third global `spacious` density tier (`control: 42px`, `row: 56px`, `inset: 24px`), and exported shared `UiControlSize`, `UiDensity`, `UiSurfaceContainer`, and `UiInputVariant` types.
+- **Wave 1 — Forms, Overlays & Feedback Multi-Variant Parity (Vue 3 & React 18/19)**:
+  - `UiInput`, `UiTextarea`, `UiSelect`, `UiCombobox`, `UiMultiSelect`, `UiCheckbox`: added `size="sm|md|lg"` + `variant="outline|filled|ghost|underline"` + `layout="vertical|horizontal|inline|settings-row"` (`UiField` aligned).
+  - `UiSettingsSection`: added `variant="divided|inset-grouped|cards|two-column"`.
+  - `UiDialog` & `UiDrawer`: added `size="sm|md|lg|xl|full|wide"` + `variant="default|confirm|form|media"` / `"docked|floating|sheet"`.
+  - `UiDropdownMenu`: added `density="compact|comfortable"` + `surface="solid|glass"`.
+  - `UiAlert`: added `variant="soft|outline|solid|accent-bar|banner"`; `UiEmptyState`: `variant="page|card|inline"` + `size`; `UiProgress`: `variant="bar|segmented|striped"` + `size="xs|sm|md|lg"`.
+- **Wave 2 — Collection, Table & List System (`UiDataTable` Upgrade + New `UiList` & `UiCollectionToolbar`)**:
+  - Upgraded `UiTable` & `UiDataTable` with 4 visual styles (`variant="surface|ghost|floating|spreadsheet"`), 3 container modes (`container="card|embedded|full-bleed"`), 3 densities (`density="compact|comfortable|spacious"`), `striped`, `responsive="scroll|stack"`, optional `caption`, `paginated`, relaxed `T extends object` generics, virtual action columns (`key: string`), `sortValue`, and function `rowKey`.
+  - Added `UiList` (`stacked`, `inset-grouped`, `linear`, `card-grid`, `feed` × `density` × `container` × grouping) and `UiCollectionToolbar` (`table`/`list`/`grid` view & density switchers) across Vue 3 & React 18/19 (`614` verified exports: `312 Vue + 302 React`).
+  - Upgraded `UiFilterBar` (`variant="toolbar|inline|pills|embedded"`, `density`) and `UiPagination` (`variant="full|compact|simple"`).
+- **Wave 3 — Shell, Cards, Metrics, Charts & AI/Auth Multi-Variants**:
+  - Added multi-variant switches across `UiAppShell` (`sidebar-fixed|top-nav|hybrid|desktop-inset`), `UiTopbar` (`solid|frosted|floating-pill|minimal`), `UiPageHeader` (`standard|compact|split|hero`), `UiBreadcrumbs` (`slash|chevron|pill-back`), `UiPanel` & `UiCraftCard` (`variant` + `padding`), `UiStatCard` (`card|strip|kpi|quota|spark|hero` + `container`), `UiMetadataList` (`grid|striped|inline|compact`), Charts (`chrome`, `size`, `legend`), `UiAiComposer` (`docked|floating-pill|inline|compact`), `UiChatMessage` (`bubble|document|compact`), and `UiAuthLayout` (`split|centered|minimal|glass-stage`).
+- **Wave 4 — Workshop Pattern Gallery, MCP Recipe Engine & Verification**:
+  - Shipped live interactive **Pattern Gallery (`#patterns`, `apps/catalog/src/PatternGallery.vue`)** showcasing all 8 families side-by-side under live theme/density/container switching, covered by Playwright browser E2E (`tests/pattern-gallery.spec.ts`) and dual-framework SSR tests (`tests/variant-matrix.test.mjs`).
+  - Added `ORTHOGONAL_AXES`, `PATTERN_FAMILIES`, and `PROJECT_ARCHETYPE_RECIPES` into `scripts/lib/ui-engine.mjs` (`design_brief` / `ui brief`) and `skills/ai-design-system/references/variant-matrix.md`.
+
 ## [27.102.3] - 2027-01-02
 
 ### Fixed (Workspace Lockfile Alignment & Release Gate Escalation)

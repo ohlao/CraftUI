@@ -8,6 +8,7 @@ const props = withDefaults(
     busy?: boolean;
     disabled?: boolean;
     suggestions?: string[];
+    variant?: "docked" | "floating-pill" | "inline" | "compact";
   }>(),
   {
     label: "向助手提问",
@@ -15,6 +16,7 @@ const props = withDefaults(
     busy: false,
     disabled: false,
     suggestions: () => [],
+    variant: "docked",
   },
 );
 const value = defineModel<string>({ default: "" }),
@@ -39,7 +41,10 @@ function keydown(event: KeyboardEvent) {
 }
 </script>
 <template>
-  <div class="ui-ai-composer">
+  <div
+    class="ui-ai-composer"
+    :data-variant="variant !== 'docked' ? variant : undefined"
+  >
     <div
       v-if="suggestions.length"
       class="ui-ai-suggestions"

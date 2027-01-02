@@ -11,7 +11,12 @@ import {
 } from "reka-ui";
 import { portalThemeProps, useUiTheme } from "../core/theme";
 import type { UiMenuItem } from "../core/types";
-defineProps<{ items: ReadonlyArray<UiMenuItem>; label?: string }>();
+defineProps<{
+  items: ReadonlyArray<UiMenuItem>;
+  label?: string;
+  density?: "compact" | "comfortable";
+  surface?: "solid" | "glass";
+}>();
 const emit = defineEmits<{ select: [id: string] }>();
 const theme = useUiTheme();
 const attrs = computed(() => portalThemeProps(theme?.value, "ui-menu"));
@@ -22,6 +27,8 @@ const attrs = computed(() => portalThemeProps(theme?.value, "ui-menu"));
     ><DropdownMenuPortal
       ><DropdownMenuContent
         v-bind="attrs"
+        :data-density="density && density !== 'comfortable' ? density : undefined"
+        :data-surface="surface && surface !== 'solid' ? surface : undefined"
         :side-offset="6"
         :collision-padding="12"
         align="end"

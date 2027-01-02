@@ -41,6 +41,8 @@ export interface UiMenuItem {
 export interface UiDropdownMenuProps {
   items: ReadonlyArray<UiMenuItem>;
   label?: string;
+  density?: "compact" | "comfortable";
+  surface?: "solid" | "glass";
   onSelect?: (id: string) => void;
   trigger?: ReactNode;
   children?: ReactNode;
@@ -50,6 +52,8 @@ export interface UiDropdownMenuProps {
 export function UiDropdownMenu({
   items,
   label,
+  density = "comfortable",
+  surface = "solid",
   onSelect,
   trigger,
   children,
@@ -73,6 +77,8 @@ export function UiDropdownMenu({
             sideOffset={8}
             collisionPadding={12}
             aria-label={label}
+            data-density={density !== "comfortable" ? density : undefined}
+            data-surface={surface !== "solid" ? surface : undefined}
             className={classes("ui-menu", className)}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
@@ -129,6 +135,8 @@ export interface UiComboboxProps {
   error?: string;
   remote?: boolean;
   name?: string;
+  size?: "sm" | "md" | "lg";
+  variant?: "outline" | "filled" | "ghost";
   className?: string;
 }
 
@@ -152,6 +160,8 @@ export function UiCombobox({
   error,
   remote = false,
   name,
+  size = "md",
+  variant = "outline",
   className,
 }: UiComboboxProps) {
   const id = useId();
@@ -260,7 +270,11 @@ export function UiCombobox({
     <div className={classes("ui-field", className)}>
       <label htmlFor={id}>{label}</label>
       {name ? <input type="hidden" name={name} value={selectedValue} /> : null}
-      <div ref={anchorRef} className="ui-combobox-anchor">
+      <div
+        ref={anchorRef}
+        className="ui-combobox-anchor"
+        data-size={size !== "md" ? size : undefined}
+      >
         {searchable ? (
           <>
             <input
@@ -273,6 +287,8 @@ export function UiCombobox({
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${id}-error` : undefined}
               className="ui-input"
+              data-size={size !== "md" ? size : undefined}
+              data-variant={variant !== "outline" ? variant : undefined}
               disabled={disabled}
               placeholder={placeholder}
               value={open ? query : selectedLabel}
@@ -900,23 +916,30 @@ export interface BreadcrumbItem {
 
 export interface UiBreadcrumbsProps {
   items: ReadonlyArray<BreadcrumbItem>;
+  variant?: "slash" | "chevron" | "pill-back";
   label?: string;
   className?: string;
 }
 
 export function UiBreadcrumbs({
   items,
+  variant = "slash",
   label = "当前位置",
   className,
 }: UiBreadcrumbsProps) {
+  const sep = variant === "chevron" ? "›" : "/";
   return (
-    <nav aria-label={label} className={classes("ui-breadcrumbs", className)}>
+    <nav
+      aria-label={label}
+      className={classes("ui-breadcrumbs", className)}
+      data-variant={variant !== "slash" ? variant : undefined}
+    >
       <ol>
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`}>
             {index > 0 ? (
               <span aria-hidden="true" className="ui-breadcrumb-separator">
-                /
+                {sep}
               </span>
             ) : null}
             {item.href && index < items.length - 1 ? (

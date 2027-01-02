@@ -9,10 +9,12 @@ const props = withDefaults(
     timestamp?: string;
     status?: "done" | "thinking" | "streaming" | "error";
     align?: "auto" | "left";
+    variant?: "bubble" | "document" | "compact";
   }>(),
   {
     status: "done",
     align: "auto",
+    variant: "bubble",
   },
 );
 
@@ -28,6 +30,7 @@ const initials = computed(() => {
     :data-role="role"
     :data-status="status"
     :data-align="align"
+    :data-variant="variant !== 'bubble' ? variant : undefined"
   >
     <div v-if="role !== 'system'" class="ui-chat-avatar" aria-hidden="true">
       <slot name="avatar">
