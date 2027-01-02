@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import {
+  UiActionFeedbackButton,
   UiAlert,
   UiAiComposer,
   UiAuthLayout,
   UiBadge,
+  UiBottomNav,
   UiBreadcrumbs,
   UiButton,
   UiChartCard,
@@ -24,17 +26,20 @@ import {
   UiList,
   UiMetadataList,
   UiMetricBarChart,
+  UiNumberInput,
   UiPageHeader,
   UiPagination,
   UiPanel,
   UiProgress,
   UiSelect,
   UiSettingsSection,
+  UiSlider,
   UiStatCard,
   UiSwitch,
   UiTabs,
   UiTopbar,
   UiTrendChart,
+  type BottomNavVariant,
   type UiCollectionViewMode,
   type UiListDensity,
   type UiListItem,
@@ -107,7 +112,26 @@ const selectVal = ref("sg");
 const switchA = ref(true);
 const switchB = ref(false);
 const checkA = ref(true);
+const numCapsule = ref(0);
+const numFlip = ref(8);
+const numScrub = ref(24);
+const sliderLens = ref([64]);
+const sliderDetent = ref([1]);
+const sliderElastic = ref([50]);
+const tactileSound = ref(false);
+const fabEdge = ref<"left" | "right">("right");
 
+// Family 5: Navigation state
+const tabDemo = ref("overview");
+const bottomNavActive = ref("home");
+const bottomNavVariant = ref<BottomNavVariant>("frosted-lens");
+const bottomNavItems = [
+  { id: "home", label: "首页", icon: "home" as const },
+  { id: "explore", label: "发现", icon: "sparkles" as const },
+  { id: "msg", label: "消息", icon: "message" as const, badge: 3 },
+  { id: "fav", label: "收藏", icon: "bookmark" as const },
+  { id: "mine", label: "我的", icon: "user" as const },
+];
 // Family 3: Overlays state
 const dialogOpen = ref(false);
 const dialogSize = ref<"sm" | "md" | "lg">("md");
@@ -115,9 +139,6 @@ const dialogVariant = ref<"default" | "confirm" | "form">("form");
 const drawerOpen = ref(false);
 const drawerVariant = ref<"docked" | "floating" | "sheet">("floating");
 const drawerSize = ref<"sm" | "md" | "lg">("md");
-
-// Family 5: Navigation state
-const tabDemo = ref("overview");
 
 // Family 7: Charts data
 const trendLabels = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00"];
@@ -280,6 +301,34 @@ const authVariant = ref<"split" | "centered" | "minimal" | "glass-stage">("glass
       </UiPanel>
 
       <div class="pg-grid-2">
+        <UiPanel title="步进计数动效变体（UiNumberInput · capsule / flip / scrub）" variant="outline">
+          <div class="pg-grid-3">
+            <UiNumberInput v-model="numCapsule" label="capsule 胶囊收拢" variant="capsule" :min="0" :max="99" :sound="tactileSound" size="sm" />
+            <UiNumberInput v-model="numFlip" label="flip 机械翻页" variant="flip" :min="0" :max="99" :sound="tactileSound" size="sm" />
+            <UiNumberInput v-model="numScrub" label="scrub 横拉加减" variant="scrub" :min="0" :max="120" unit="ms" :sound="tactileSound" size="sm" />
+          </div>
+        </UiPanel>
+        <UiPanel title="滑块动效变体（UiSlider · lens / elastic / detent + presets）" variant="outline">
+          <div class="pg-stack">
+            <UiSlider v-model="sliderLens" label="lens 玻璃刻度" variant="lens" :ticks="10" unit="%" :sound="tactileSound" />
+            <UiSlider
+              v-model="sliderDetent"
+              label="detent 倍速挡位"
+              variant="detent"
+              :min="0.5"
+              :max="2"
+              :step="0.25"
+              unit="x"
+              :ticks="6"
+              :sound="tactileSound"
+              :presets="[{ value: 0.5, label: '0.5x' }, { value: 1, label: '1x' }, { value: 1.5, label: '1.5x' }, { value: 2, label: '2x' }]"
+            />
+            <UiSlider v-model="sliderElastic" label="elastic 橡皮筋越界回弹" variant="elastic" :sound="tactileSound" />
+          </div>
+        </UiPanel>
+      </div>
+
+      <div class="pg-grid-2">
         <UiSettingsSection title="inset-grouped（Apple 设置风）" description="独立大圆角分组容器 + 齐头分隔线" variant="inset-grouped">
           <UiSwitch v-model="switchA" label="开启自动健康探测" />
           <UiSwitch v-model="switchB" label="静音常规恢复通知" />
@@ -363,6 +412,21 @@ const authVariant = ref<"split" | "centered" | "minimal" | "glass-stage">("glass
           </div>
         </UiPanel>
       </div>
+
+      <UiPanel title="长按确认与悬浮吸边交互（UiActionFeedbackButton · hold / fab-extend / fab-snap）" variant="outline">
+        <div class="pg-row-align">
+          <UiActionFeedbackButton variant="hold" label="长按 0.7s 确认" :sound="tactileSound" />
+          <UiActionFeedbackButton variant="fab-extend" label="新建文档" :sound="tactileSound" />
+          <UiActionFeedbackButton
+            variant="fab-snap"
+            :edge="fabEdge"
+            :label="`拖放吸边（当前：${fabEdge}）`"
+            :sound="tactileSound"
+            @edge-change="fabEdge = $event"
+          />
+          <UiSwitch v-model="tactileSound" label="触觉微音效（Web Audio）" />
+        </div>
+      </UiPanel>
     </section>
 
     <!-- 5. Shell & Navigation -->
@@ -386,6 +450,32 @@ const authVariant = ref<"split" | "centered" | "minimal" | "glass-stage">("glass
           </div>
         </div>
       </UiPanel>
+
+      <UiPanel title="底部动态导航栏：按住透镜/墨滴左右跟手滑动 + 可选微音效（UiBottomNav）" variant="outline">
+        <template #actions>
+          <div class="ui-actions">
+            <UiButton
+              v-for="v in (['frosted-lens', 'ink-metaball', 'elastic-line', 'spotlight', 'split-island', 'drawer-bookmark'] as const)"
+              :key="v"
+              size="sm"
+              :variant="bottomNavVariant === v ? 'primary' : 'secondary'"
+              @click="bottomNavVariant = v"
+            >
+              {{ v }}
+            </UiButton>
+          </div>
+        </template>
+        <div class="pg-stack">
+          <UiSwitch v-model="tactileSound" label="开启触觉微音效（sound）" />
+          <UiBottomNav
+            v-model="bottomNavActive"
+            :items="bottomNavItems"
+            :variant="bottomNavVariant"
+            :sound="tactileSound"
+            label="动态底部导航演示"
+          />
+        </div>
+      </UiPanel>
     </section>
 
     <!-- 6. Cards & Metrics -->
@@ -405,7 +495,7 @@ const authVariant = ref<"split" | "centered" | "minimal" | "glass-stage">("glass
         <UiMetadataList
           label="节点元数据"
           variant="inline"
-          :items="[{ id: '1', label: '区域', value: 'ap-southeast-1' }, { id: '2', label: '版本', value: 'v27.102.4' }, { id: '3', label: '可用性', value: '99.98%' }]"
+          :items="[{ id: '1', label: '区域', value: 'ap-southeast-1' }, { id: '2', label: '版本', value: 'v27.102.5' }, { id: '3', label: '可用性', value: '99.98%' }]"
         />
       </UiPanel>
     </section>

@@ -10,6 +10,12 @@ import * as ReactCore from "../packages/react/dist/core.js";
 import * as ReactAi from "../packages/react/dist/ai-entry.js";
 import * as ReactEffects from "../packages/react/dist/effects-entry.js";
 import * as VueUi from "../packages/ui/dist/design-ui.js";
+import {
+  computeBottomNavScrubPosition,
+  computeEdgeSnap,
+  computeHoldRepeatDelay,
+  isScrubbableBottomNavVariant,
+} from "../packages/effects/index.js";
 
 test("L0 tokens support spacious density and sm/md/lg control heights", () => {
   const base = resolveTokens();
@@ -274,5 +280,135 @@ test("Wave 3 Shell, Card, Metric, Chart, AI & Auth variants emit data attributes
     'data-variant="minimal"',
   ]) {
     assert.ok(vueHtml.includes(attr), `Vue missing ${attr}`);
+  }
+});
+
+test("Kinetic Tactile Upgrades: UiBottomNav scrub+sound, UiNumberInput capsule/flip/scrub, UiSlider lens/elastic/detent+presets, UiActionFeedbackButton hold/fab (React + Vue)", async () => {
+  // Pure physics helpers
+  assert.equal(isScrubbableBottomNavVariant("frosted-lens"), true);
+  assert.equal(isScrubbableBottomNavVariant("ink-metaball"), true);
+  assert.equal(isScrubbableBottomNavVariant("expand-pill"), false);
+  const mid = computeBottomNavScrubPosition(150, 0, 300, 5);
+  assert.equal(mid.nearestIndex, 2);
+  assert.equal(computeHoldRepeatDelay(0), 140);
+  assert.equal(computeHoldRepeatDelay(10), 50);
+  assert.equal(computeHoldRepeatDelay(20), 30);
+  assert.equal(computeEdgeSnap(40, 300), "left");
+  assert.equal(computeEdgeSnap(260, 300), "right");
+
+  const navItems = [
+    { id: "home", label: "首页" },
+    { id: "explore", label: "发现" },
+    { id: "mine", label: "我的" },
+  ];
+  const presets = [
+    { value: 0.5, label: "0.5x" },
+    { value: 1, label: "1x" },
+    { value: 2, label: "2x" },
+  ];
+
+  const reactHtml = renderToStaticMarkup(
+    React.createElement(
+      "div",
+      null,
+      React.createElement(ReactPrimitives.UiBottomNav, {
+        items: navItems,
+        variant: "frosted-lens",
+        sound: true,
+      }),
+      React.createElement(ReactPrimitives.UiNumberInput, {
+        label: "数量",
+        variant: "capsule",
+        defaultValue: 0,
+        min: 0,
+        sound: true,
+      }),
+      React.createElement(ReactPrimitives.UiNumberInput, {
+        label: "页码",
+        variant: "flip",
+        defaultValue: 9,
+      }),
+      React.createElement(ReactPrimitives.UiNumberInput, {
+        label: "偏移",
+        variant: "scrub",
+        defaultValue: 12,
+      }),
+      React.createElement(ReactPrimitives.UiSlider, {
+        label: "倍速",
+        variant: "detent",
+        min: 0.5,
+        max: 2,
+        step: 0.5,
+        defaultValue: [1],
+        presets,
+        sound: true,
+      }),
+      React.createElement(ReactEffects.UiActionFeedbackButton, {
+        variant: "hold",
+        label: "长按确认",
+        sound: true,
+      }),
+      React.createElement(ReactEffects.UiActionFeedbackButton, {
+        variant: "fab-extend",
+        label: "新建",
+        expanded: true,
+      }),
+      React.createElement(ReactEffects.UiActionFeedbackButton, {
+        variant: "fab-snap",
+        edge: "left",
+        label: "吸边",
+      }),
+    ),
+  );
+  for (const needle of [
+    'data-variant="frosted-lens"',
+    'data-scrubbable="true"',
+    'data-sound="true"',
+    'data-variant="capsule"',
+    'data-collapsed="true"',
+    'data-variant="flip"',
+    'data-variant="scrub"',
+    'data-variant="detent"',
+    'ui-slider-presets',
+    '1.5x'.replace("1.5x", "0.5x"),
+    'data-variant="hold"',
+    'data-variant="fab-extend"',
+    'data-expanded="true"',
+    'data-variant="fab-snap"',
+    'data-edge="left"',
+  ]) {
+    assert.ok(reactHtml.includes(needle), `React tactile missing ${needle}`);
+  }
+
+  const vueHtml = await renderToString(
+    createSSRApp({
+      render: () =>
+        h("div", [
+          h(VueUi.UiBottomNav, { items: navItems, variant: "ink-metaball", sound: true }),
+          h(VueUi.UiNumberInput, { label: "数量", variant: "capsule", modelValue: 0, min: 0, sound: true }),
+          h(VueUi.UiNumberInput, { label: "偏移", variant: "scrub", modelValue: 12 }),
+          h(VueUi.UiSlider, { label: "玻璃刻度", variant: "lens", modelValue: [50], presets, sound: true }),
+          h(VueUi.UiActionFeedbackButton, { variant: "hold", sound: true }),
+          h(VueUi.UiActionFeedbackButton, { variant: "fab-extend", expanded: true }),
+          h(VueUi.UiActionFeedbackButton, { variant: "fab-snap", edge: "right" }),
+        ]),
+    }),
+  );
+  for (const needle of [
+    'data-variant="ink-metaball"',
+    'data-scrubbable="true"',
+    'data-sound="true"',
+    'data-variant="capsule"',
+    'data-collapsed="true"',
+    'data-variant="scrub"',
+    'data-variant="lens"',
+    'ui-slider-presets',
+    'data-variant="hold"',
+    'data-variant="fab-extend"',
+    'data-expanded="true"',
+    'data-variant="fab-snap"',
+    'data-edge="right"',
+  ]) {
+    assert.ok(vueHtml.includes(needle), `Vue tactile missing ${needle}`);
   }
 });

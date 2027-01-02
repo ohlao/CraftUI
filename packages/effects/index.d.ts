@@ -1395,6 +1395,16 @@ export function computeBottomNavOrbitSlot(
   activeIndex: number,
   count: number,
 ): { slot: number; dist: number; centerSlot: number };
+export const BOTTOM_NAV_SCRUBBABLE_VARIANTS: ReadonlyArray<BottomNavKineticVariantId>;
+export function isScrubbableBottomNavVariant(variant?: string): boolean;
+export function computeBottomNavScrubPosition(
+  clientX: number,
+  rectLeft: number,
+  rectWidth: number,
+  count: number,
+): { ratio: number; continuousIndex: number; nearestIndex: number };
+export function computeHoldRepeatDelay(stepCount: number): number;
+export function computeEdgeSnap(centerX: number, containerWidth: number): "left" | "right";
 
 export interface OpticalPointerGlowOptions {
   selector?: string;

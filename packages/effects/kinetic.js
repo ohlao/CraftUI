@@ -493,3 +493,39 @@ export function computeBottomNavOrbitSlot(index, activeIndex, count) {
   const dist = Math.min(2, Math.abs(slot - centerSlot));
   return { slot, dist, centerSlot };
 }
+
+export const BOTTOM_NAV_SCRUBBABLE_VARIANTS = Object.freeze([
+  "elastic-line",
+  "frosted-lens",
+  "spotlight",
+  "split-island",
+  "ink-metaball",
+]);
+
+const BOTTOM_NAV_SCRUBBABLE_SET = new Set(BOTTOM_NAV_SCRUBBABLE_VARIANTS);
+
+export function isScrubbableBottomNavVariant(variant) {
+  return typeof variant === "string" && BOTTOM_NAV_SCRUBBABLE_SET.has(variant);
+}
+
+export function computeBottomNavScrubPosition(clientX, rectLeft, rectWidth, count) {
+  const safeCount = Math.max(1, Math.floor(count || 1));
+  const safeWidth = Math.max(1, Number(rectWidth) || 1);
+  const ratio = Math.min(1, Math.max(0, (Number(clientX) - Number(rectLeft)) / safeWidth));
+  const continuousIndex = Math.min(safeCount - 1, Math.max(0, ratio * safeCount - 0.5));
+  const nearestIndex = Math.min(safeCount - 1, Math.max(0, Math.round(continuousIndex)));
+  return { ratio, continuousIndex, nearestIndex };
+}
+
+export function computeHoldRepeatDelay(stepCount) {
+  const n = Math.max(0, Math.floor(Number(stepCount) || 0));
+  if (n < 3) return 140;
+  if (n < 8) return 85;
+  if (n < 16) return 50;
+  return 30;
+}
+
+export function computeEdgeSnap(centerX, containerWidth) {
+  const width = Math.max(1, Number(containerWidth) || 1);
+  return Number(centerX) < width * 0.5 ? "left" : "right";
+}

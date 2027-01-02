@@ -10,7 +10,7 @@ test("pattern gallery renders all 8 families, switches table/list/overlay varian
   });
 
   await page.goto("/#patterns");
-  await expect(page.getByRole("heading", { name: "全品类风格画廊" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "全品类风格画廊", level: 2 })).toBeVisible({
     timeout: 15000,
   });
 
@@ -31,6 +31,15 @@ test("pattern gallery renders all 8 families, switches table/list/overlay varian
   await expect(page.locator('.ui-input[data-variant="filled"]')).toBeVisible();
   await expect(page.locator('.ui-settings-section[data-variant="inset-grouped"]')).toBeVisible();
   await expect(page.locator('.ui-settings-section[data-variant="cards"]')).toBeVisible();
+  // Tactile UiNumberInput (capsule expands from 0 -> 1) & UiSlider (detent preset click)
+  const capsuleNum = page.locator('.ui-number-input[data-variant="capsule"]');
+  await expect(capsuleNum).toHaveAttribute("data-collapsed", "true");
+  await capsuleNum.locator(".ui-number-inc").click();
+  await expect(capsuleNum).not.toHaveAttribute("data-collapsed", "true");
+  await expect(page.locator('.ui-slider-field[data-variant="lens"]')).toBeVisible();
+  const detent2x = page.locator('.ui-slider-field[data-variant="detent"] .ui-slider-preset', { hasText: "2x" });
+  await detent2x.click();
+  await expect(detent2x).toHaveAttribute("aria-pressed", "true");
 
   // 3. Overlays family: open floating drawer
   await page.getByRole("tab", { name: /浮层与抽屉/ }).click();
@@ -43,10 +52,27 @@ test("pattern gallery renders all 8 families, switches table/list/overlay varian
   await page.getByRole("tab", { name: /反馈与状态/ }).click();
   await expect(page.locator('.ui-alert[data-variant="accent-bar"]')).toBeVisible();
   await expect(page.locator('.ui-progress[data-variant="striped"]')).toBeVisible();
+  await expect(page.locator('.ui-action-feedback[data-variant="hold"]')).toBeVisible();
+  const fabSnap = page.locator('.ui-action-feedback[data-variant="fab-snap"]');
+  await expect(fabSnap).toHaveAttribute("data-edge", "right");
+  await fabSnap.click();
+  await expect(fabSnap).toHaveAttribute("data-edge", "left");
 
   await page.getByRole("tab", { name: /框架与导航/ }).click();
   await expect(page.locator('.ui-topbar[data-variant="floating-pill"]')).toBeVisible();
   await expect(page.locator('.ui-breadcrumbs[data-variant="pill-back"]')).toBeVisible();
+  // Real pointer drag scrubbing on UiBottomNav frosted-lens (slot 0 -> slot 3)
+  const navTrack = page.locator('.ui-bottom-nav[data-variant="frosted-lens"] .ui-bottom-nav-track');
+  await expect(navTrack).toBeVisible();
+  const box = await navTrack.boundingBox();
+  if (!box) throw new Error("Missing UiBottomNav track bounding box");
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.5, { steps: 8 });
+  await page.mouse.up();
+  await expect(
+    page.locator('.ui-bottom-nav[data-variant="frosted-lens"] .ui-bottom-nav-item').nth(3),
+  ).toHaveAttribute("aria-current", "page");
 
   await page.getByRole("tab", { name: /卡片与指标/ }).click();
   await expect(page.locator('.ui-stat-card[data-variant="hero"]')).toBeVisible();

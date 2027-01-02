@@ -64,6 +64,67 @@
   from { transform: translateY(-7px); opacity: .25; }
   to { transform: translateY(0); opacity: 1; }
 }
+@keyframes ui-number-flip-up {
+  0% { transform: perspective(420px) rotateX(-64deg); opacity: .25; }
+  65% { transform: perspective(420px) rotateX(10deg); opacity: 1; }
+  100% { transform: perspective(420px) rotateX(0deg); opacity: 1; }
+}
+@keyframes ui-number-flip-down {
+  0% { transform: perspective(420px) rotateX(64deg); opacity: .25; }
+  65% { transform: perspective(420px) rotateX(-10deg); opacity: 1; }
+  100% { transform: perspective(420px) rotateX(0deg); opacity: 1; }
+}
+.ui-number-input[data-variant="capsule"] {
+  border-radius: var(--ui-radius-pill);
+  transition:
+    min-width var(--ui-normal) var(--ui-ease-premium),
+    border-color var(--ui-fast) var(--ui-ease-premium),
+    box-shadow var(--ui-fast) var(--ui-ease-premium);
+}
+.ui-number-input[data-variant="capsule"] .ui-number-step { border-radius: var(--ui-radius-pill); }
+.ui-number-input[data-variant="capsule"][data-collapsed="true"] {
+  min-width: auto;
+  gap: 0;
+}
+.ui-number-input[data-variant="capsule"][data-collapsed="true"] .ui-number-dec,
+.ui-number-input[data-variant="capsule"][data-collapsed="true"] .ui-number-value,
+.ui-number-input[data-variant="capsule"][data-collapsed="true"] .ui-number-unit {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ui-number-input[data-variant="capsule"][data-collapsed="true"] .ui-number-inc {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.ui-number-input[data-variant="flip"] .ui-number-value {
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-surface) 96%, var(--ui-text) 4%) 0%, var(--ui-surface) 49%, color-mix(in srgb, var(--ui-border) 60%, transparent) 50%, var(--ui-surface) 51%);
+  border: 1px solid color-mix(in srgb, var(--ui-border) 78%, transparent);
+}
+.ui-number-input[data-variant="flip"][data-roll="up"] .ui-number-value {
+  animation: ui-number-flip-up var(--ui-dur-slow, var(--ui-normal)) var(--ui-ease-premium);
+}
+.ui-number-input[data-variant="flip"][data-roll="down"] .ui-number-value {
+  animation: ui-number-flip-down var(--ui-dur-slow, var(--ui-normal)) var(--ui-ease-premium);
+}
+.ui-number-input[data-variant="scrub"] .ui-number-value {
+  cursor: ew-resize;
+  touch-action: pan-y;
+  transform: translateX(var(--ui-num-scrub-x, 0px));
+  transition: transform var(--ui-fast) var(--ui-ease-premium);
+}
+.ui-number-input[data-variant="scrub"][data-scrubbing="true"] {
+  border-color: var(--ui-accent);
+  box-shadow: var(--ui-focus-halo);
+}
+.ui-number-input[data-variant="scrub"][data-scrubbing="true"] .ui-number-value {
+  transition: none;
+  color: var(--ui-accent);
+}
 .ui-number-unit {
   flex: none;
   color: var(--ui-muted);

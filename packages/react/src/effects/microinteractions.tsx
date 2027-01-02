@@ -4,28 +4,43 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { computeEdgeSnap, playTactileSound } from "@ai-design-system/effects";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
 }
 
 export type ActionFeedbackState = "idle" | "pending" | "progress" | "success" | "error";
+export type ActionFeedbackVariant =
+  | "send"
+  | "download"
+  | "toggle"
+  | "hold"
+  | "fab-extend"
+  | "fab-snap";
 
 export interface UiActionFeedbackButtonProps
   extends ComponentPropsWithoutRef<"button"> {
   state?: ActionFeedbackState;
-  variant?: "send" | "download" | "toggle";
+  variant?: ActionFeedbackVariant;
   progress?: number;
   label?: string;
   pendingLabel?: string;
   successLabel?: string;
   errorLabel?: string;
+  holdDurationMs?: number;
+  edge?: "left" | "right";
+  expanded?: boolean;
+  sound?: boolean;
   onTrigger?: () => void;
+  onConfirm?: () => void;
   onRetry?: () => void;
   onCancel?: () => void;
+  onEdgeChange?: (edge: "left" | "right") => void;
 }
 
 export function UiActionFeedbackButton({
@@ -37,36 +52,231 @@ export function UiActionFeedbackButton({
   successLabel,
   errorLabel,
   disabled = false,
+  holdDurationMs = 700,
+  edge = "right",
+  expanded = false,
+  sound = false,
   onTrigger,
+  onConfirm,
   onRetry,
   onCancel,
+  onEdgeChange,
   onClick,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
+  onKeyDown,
+  onKeyUp,
+  style,
   className,
   ...rest
 }: UiActionFeedbackButtonProps) {
-  const clamped = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+  const [holding, setHolding] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const [holdConfirmed, setHoldConfirmed] = useState(false);
+  const [currentEdge, setCurrentEdge] = useState<"left" | "right">(edge);
+  const [draggingFab, setDraggingFab] = useState(false);
+  const [fabOffset, setFabOffset] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const holdRafRef = useRef(0);
+  const holdStartRef = useRef(0);
+  const fabRef = useRef<{ pointerId: number | null; startX: number; startY: number; moved: boolean }>({
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    moved: false,
+  });
+
+  useEffect(() => {
+    setCurrentEdge(edge);
+  }, [edge]);
+
+  const stopHold = (reset = true) => {
+    if (holdRafRef.current) {
+      cancelAnimationFrame(holdRafRef.current);
+      holdRafRef.current = 0;
+    }
+    setHolding(false);
+    if (reset) setHoldProgress(0);
+  };
+
+  useEffect(() => () => stopHold(false), []);
+
+  const startHold = () => {
+    if (variant !== "hold" || disabled || holdConfirmed) return;
+    stopHold(true);
+    setHolding(true);
+    holdStartRef.current = performance.now();
+    const dur = Math.max(120, holdDurationMs);
+    const tick = (now: number) => {
+      const pct = Math.min(100, ((now - holdStartRef.current) / dur) * 100);
+      setHoldProgress(pct);
+      if (pct >= 100) {
+        stopHold(false);
+        setHoldConfirmed(true);
+        if (sound) playTactileSound("success");
+        onConfirm?.();
+        onTrigger?.();
+        return;
+      }
+      holdRafRef.current = requestAnimationFrame(tick);
+    };
+    holdRafRef.current = requestAnimationFrame(tick);
+  };
+
+  const effectiveState: ActionFeedbackState =
+    variant === "hold" && state === "idle"
+      ? holdConfirmed
+        ? "success"
+        : holding
+          ? "progress"
+          : "idle"
+      : state;
+
+  const clamped = Math.max(
+    0,
+    Math.min(100, Math.round(Number(variant === "hold" && holding ? holdProgress : progress) || 0)),
+  );
   const dashOffset = Number((50.27 * (1 - clamped / 100)).toFixed(2));
 
   const currentLabel =
-    state === "pending" || state === "progress"
-      ? (pendingLabel ?? (variant === "send" ? "发送中" : "下载中"))
-      : state === "success"
-        ? (successLabel ?? (variant === "send" ? "已发送" : "已完成"))
-        : state === "error"
+    effectiveState === "pending" || effectiveState === "progress"
+      ? (pendingLabel ?? (variant === "hold" ? "继续按住…" : variant === "send" ? "发送中" : "下载中"))
+      : effectiveState === "success"
+        ? (successLabel ?? (variant === "hold" ? "已确认" : variant === "send" ? "已发送" : "已完成"))
+        : effectiveState === "error"
           ? (errorLabel ?? "点击重试")
-          : (label ?? (variant === "send" ? "发送" : variant === "toggle" ? "播放" : "下载"));
+          : (label ??
+            (variant === "hold"
+              ? "长按确认"
+              : variant === "fab-extend"
+                ? "新建"
+                : variant === "fab-snap"
+                  ? "快捷入口"
+                  : variant === "send"
+                    ? "发送"
+                    : variant === "toggle"
+                      ? "播放"
+                      : "下载"));
+
+  const mergedStyle: CSSProperties | undefined =
+    variant === "fab-snap" && draggingFab
+      ? ({
+          ...style,
+          "--ui-fab-dx": `${fabOffset.dx.toFixed(1)}px`,
+          "--ui-fab-dy": `${fabOffset.dy.toFixed(1)}px`,
+        } as CSSProperties)
+      : style;
 
   return (
     <button
       type="button"
       className={cx("ui-action-feedback", className)}
-      data-state={state}
+      data-state={effectiveState}
       data-variant={variant}
+      data-holding={holding ? "true" : undefined}
+      data-expanded={variant === "fab-extend" && expanded ? "true" : undefined}
+      data-edge={variant === "fab-snap" ? currentEdge : undefined}
+      data-dragging={draggingFab ? "true" : undefined}
+      data-sound={sound ? "true" : undefined}
       disabled={disabled}
-      aria-busy={state === "pending" || state === "progress" ? true : undefined}
+      aria-busy={effectiveState === "pending" || effectiveState === "progress" ? true : undefined}
+      style={mergedStyle}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (disabled || e.button !== 0) return;
+        if (variant === "hold") {
+          if (holdConfirmed) {
+            setHoldConfirmed(false);
+            setHoldProgress(0);
+            return;
+          }
+          startHold();
+        } else if (variant === "fab-snap") {
+          fabRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
+        }
+      }}
+      onPointerMove={(e) => {
+        onPointerMove?.(e);
+        if (variant !== "fab-snap" || fabRef.current.pointerId !== e.pointerId) return;
+        const dx = e.clientX - fabRef.current.startX;
+        const dy = e.clientY - fabRef.current.startY;
+        if (!fabRef.current.moved && Math.hypot(dx, dy) >= 6) {
+          fabRef.current.moved = true;
+          setDraggingFab(true);
+          try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Ignore synthetic events.
+          }
+        }
+        if (fabRef.current.moved) setFabOffset({ dx, dy });
+      }}
+      onPointerUp={(e) => {
+        onPointerUp?.(e);
+        if (variant === "hold") {
+          if (holding) stopHold(true);
+          return;
+        }
+        if (variant === "fab-snap" && fabRef.current.pointerId === e.pointerId) {
+          const moved = fabRef.current.moved;
+          fabRef.current.pointerId = null;
+          setDraggingFab(false);
+          setFabOffset({ dx: 0, dy: 0 });
+          if (moved) {
+            const box = e.currentTarget.parentElement?.getBoundingClientRect();
+            const relX = box ? e.clientX - box.left : e.clientX;
+            const width = box ? box.width : typeof window !== "undefined" ? window.innerWidth : 360;
+            const nextEdge = computeEdgeSnap(relX, width);
+            if (nextEdge !== currentEdge) {
+              setCurrentEdge(nextEdge);
+              if (sound) playTactileSound("snap");
+              onEdgeChange?.(nextEdge);
+            }
+          }
+        }
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        if (holding) stopHold(true);
+      }}
+      onPointerCancel={(e) => {
+        onPointerCancel?.(e);
+        if (holding) stopHold(true);
+        fabRef.current.pointerId = null;
+        setDraggingFab(false);
+        setFabOffset({ dx: 0, dy: 0 });
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (variant === "hold" && (e.key === " " || e.key === "Enter") && !e.repeat) {
+          e.preventDefault();
+          startHold();
+        }
+      }}
+      onKeyUp={(e) => {
+        onKeyUp?.(e);
+        if (variant === "hold" && (e.key === " " || e.key === "Enter") && holding) {
+          stopHold(true);
+        }
+      }}
       onClick={(e) => {
         onClick?.(e);
-        if (disabled) return;
+        if (disabled || variant === "hold") return;
+        if (variant === "fab-snap") {
+          if (fabRef.current.moved) {
+            fabRef.current.moved = false;
+            return;
+          }
+          const nextEdge = currentEdge === "right" ? "left" : "right";
+          setCurrentEdge(nextEdge);
+          if (sound) playTactileSound("snap");
+          onEdgeChange?.(nextEdge);
+          onTrigger?.();
+          return;
+        }
+        if (sound) playTactileSound("tap");
         if (state === "error") onRetry?.();
         else if (state === "pending" || state === "progress") onCancel?.();
         else onTrigger?.();
@@ -74,7 +284,7 @@ export function UiActionFeedbackButton({
       {...rest}
     >
       <span className="ui-action-feedback-icon" aria-hidden="true">
-        {state === "progress" ? (
+        {effectiveState === "progress" ? (
           <svg viewBox="0 0 22 22" width="16" height="16">
             <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" strokeOpacity={0.22} strokeWidth={2.4} />
             <circle
@@ -90,15 +300,28 @@ export function UiActionFeedbackButton({
               transform="rotate(-90 11 11)"
             />
           </svg>
-        ) : state === "pending" ? (
+        ) : effectiveState === "pending" ? (
           <span className="ui-liquid-btn-spinner" />
-        ) : state === "success" ? (
+        ) : effectiveState === "success" ? (
           <svg viewBox="0 0 16 16" width="15" height="15">
             <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        ) : state === "error" ? (
+        ) : effectiveState === "error" ? (
           <svg viewBox="0 0 16 16" width="15" height="15">
             <path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : variant === "hold" ? (
+          <svg viewBox="0 0 16 16" width="15" height="15">
+            <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth={1.7} />
+            <circle cx="8" cy="8" r="2" fill="currentColor" />
+          </svg>
+        ) : variant === "fab-extend" ? (
+          <svg viewBox="0 0 16 16" width="15" height="15">
+            <path d="M8 3.2v9.6M3.2 8h9.6" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" />
+          </svg>
+        ) : variant === "fab-snap" ? (
+          <svg viewBox="0 0 16 16" width="15" height="15">
+            <path d="M3.5 5.5h9M3.5 10.5h9M5.5 3.5 3.5 5.5l2 2M10.5 8.5l2 2-2 2" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         ) : variant === "send" ? (
           <svg className="ui-send-plane" viewBox="0 0 16 16" width="15" height="15">
@@ -116,7 +339,7 @@ export function UiActionFeedbackButton({
       </span>
       <span className="ui-action-feedback-text">
         {currentLabel}
-        {state === "progress" ? <small className="ui-tabular-nums"> {clamped}%</small> : null}
+        {effectiveState === "progress" ? <small className="ui-tabular-nums"> {clamped}%</small> : null}
       </span>
     </button>
   );

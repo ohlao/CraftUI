@@ -304,6 +304,11 @@
 :where([data-ui-mode="dark"],[data-theme="dark"],.dark) .ui-bottom-nav[data-variant="ink-metaball"] .ui-bottom-nav-item[aria-current="page"]{color:var(--ui-on-accent)}
 .ui-bottom-nav[data-variant="ink-metaball"] .ui-bottom-nav-item[aria-current="page"] .ui-bn-icon{transform:scale(1.08)}
 html[data-ui-scrolling="true"] .ui-bottom-nav[data-variant="ink-metaball"] .ui-bn-goo-stage{filter:none}
+.ui-bottom-nav[data-scrubbable="true"] .ui-bottom-nav-track{touch-action:pan-y;cursor:grab}
+.ui-bottom-nav[data-scrubbing="true"] .ui-bottom-nav-track{cursor:grabbing}
+.ui-bottom-nav[data-scrubbing="true"] :is(.ui-bn-lens,.ui-bn-elastic-bar,.ui-bn-spot-beam,.ui-bn-goo-lead,.ui-bn-notch-svg){transition:none}
+.ui-bottom-nav[data-scrubbing="true"] .ui-bn-lens{transform:translateX(calc(var(--ui-nav-index,0) * 100%)) scale(1.04,0.96)}
+.ui-bottom-nav[data-scrubbing="true"] .ui-bottom-nav-item[data-scrub-target="true"] .ui-bn-icon{transform:scale(1.22);color:var(--ui-accent)}
 
 /* Wave 3 CraftCard & KineticRing variants/chrome */
 .ui-craft-card[data-variant="outline"]{box-shadow:none;background:var(--ui-surface)}

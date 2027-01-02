@@ -1,8 +1,15 @@
 <script setup lang="ts">
 // 统一滑块：单值 [v] 与多端点区间 [start, end]（替代 UiRangeSlider）。
 // 刻度吸附走 step；ticks 画刻度，bubble 在悬停/聚焦/拖动时浮现值气泡。
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from "reka-ui";
+import { computeElasticStretch, playTactileSound } from "@ai-design-system/effects";
+
+export interface UiSliderPreset {
+  value: number;
+  label: string;
+}
+
 const model = defineModel<number[]>({ default: () => [50] });
 const props = withDefaults(
   defineProps<{
@@ -20,11 +27,50 @@ const props = withDefaults(
     /** 两端显示 min/max。 */
     showScale?: boolean;
     bubble?: boolean;
+    variant?: "default" | "lens" | "elastic" | "detent";
+    presets?: ReadonlyArray<UiSliderPreset>;
+    sound?: boolean;
     formatValue?: (value: number) => string;
   }>(),
-  { min: 0, max: 100, step: 1, unit: "", bubble: true },
+  { min: 0, max: 100, step: 1, unit: "", bubble: true, variant: "default", sound: false },
 );
 const emit = defineEmits<{ commit: [value: number[]] }>();
+const elasticX = ref(0);
+let elasticRect: DOMRect | null = null;
+let elasticActive = false;
+
+function handleUpdate(next: number[] | undefined) {
+  const arr = next || [];
+  if (props.sound && arr.join(",") !== model.value.join(",")) {
+    playTactileSound("snap");
+  }
+  model.value = arr;
+}
+
+function selectPreset(presetValue: number) {
+  if (props.disabled) return;
+  const clamped = Math.min(props.max, Math.max(props.min, presetValue));
+  const next = model.value.length > 1 ? [model.value[0], clamped] : [clamped];
+  handleUpdate(next);
+  emit("commit", next);
+}
+
+function onSliderPointerDown(event: PointerEvent) {
+  if (props.variant !== "elastic" || props.disabled) return;
+  elasticActive = true;
+  elasticRect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect() ?? null;
+}
+
+function onSliderPointerMove(event: PointerEvent) {
+  if (!elasticActive || !elasticRect || props.disabled) return;
+  elasticX.value = computeElasticStretch(event.clientX, elasticRect.left, elasticRect.right);
+}
+
+function releaseElastic() {
+  elasticActive = false;
+  elasticRect = null;
+  elasticX.value = 0;
+}
 
 const format = (value: number) =>
   props.formatValue ? props.formatValue(value) : `${value}${props.unit}`;
@@ -52,12 +98,23 @@ const tickActive = (value: number) => {
 };
 </script>
 <template>
-  <div class="ui-field ui-slider-field">
+  <div
+    class="ui-field ui-slider-field"
+    :data-variant="variant !== 'default' ? variant : undefined"
+    :data-sound="sound ? 'true' : undefined"
+    :style="variant === 'elastic' ? { '--ui-slider-elastic-x': `${elasticX.toFixed(1)}px` } : undefined"
+  >
     <div class="ui-progress-label">
       <span>{{ label }}</span>
       <output>{{ model.map(format).join(" – ") }}</output>
     </div>
-    <div class="ui-slider-wrap">
+    <div
+      class="ui-slider-wrap"
+      @pointerdown="onSliderPointerDown"
+      @pointermove="onSliderPointerMove"
+      @pointerup="releaseElastic"
+      @pointercancel="releaseElastic"
+    >
       <SliderRoot
         :model-value="model"
         :min="min"
@@ -66,7 +123,8 @@ const tickActive = (value: number) => {
         :disabled="disabled"
         :name="name"
         class="ui-slider"
-        @update:model-value="model = $event || []"
+        :data-variant="variant !== 'default' ? variant : undefined"
+        @update:model-value="handleUpdate"
         @value-commit="emit('commit', $event)"
       >
         <SliderTrack class="ui-slider-track">
@@ -108,6 +166,19 @@ const tickActive = (value: number) => {
       <div v-else-if="showScale" class="ui-slider-scale" aria-hidden="true">
         <span>{{ format(min) }}</span>
         <span>{{ format(max) }}</span>
+      </div>
+      <div v-if="presets?.length" class="ui-slider-presets" role="group" :aria-label="label + ' 快捷挡位'">
+        <button
+          v-for="p in presets"
+          :key="p.value"
+          type="button"
+          class="ui-slider-preset"
+          :aria-pressed="model[model.length - 1] === p.value"
+          :disabled="disabled"
+          @click="selectPreset(p.value)"
+        >
+          {{ p.label }}
+        </button>
       </div>
     </div>
   </div>

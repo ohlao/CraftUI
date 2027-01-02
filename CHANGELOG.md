@@ -5,6 +5,23 @@ All notable changes to **Craft UI** (`@ai-design-system/*`, by OHLao) are docume
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to Calendar Versioning (`YY.MDD.N`, strict SemVer 2.0.0 without leading month zero — e.g. `26.1230.4` → `27.101.1`, lockstep across all 6 `@ai-design-system/*` packages; migrated from `1.45.4`).
 
+## [27.102.5] - 2027-01-02
+
+### Added & Changed (Tactile Motion Physics across `UiBottomNav`, `UiNumberInput`, `UiSlider` & `UiActionFeedbackButton` — Vue 3 & React 18/19 Parity)
+
+- **Shared Physics Helpers (`@ai-design-system/effects`)**:
+  - Exported `BOTTOM_NAV_SCRUBBABLE_VARIANTS`, `isScrubbableBottomNavVariant`, `computeBottomNavScrubPosition` (continuous horizontal drag ratio + slot index), `computeHoldRepeatDelay` (progressive long-press acceleration `140ms → 85ms → 50ms → 30ms`), and `computeEdgeSnap` (`left` / `right` magnetic edge snap); integrated zero-asset Web Audio tactile feedback (`playTactileSound`, opt-in `sound` prop, off by default).
+- **`UiBottomNav` Continuous Drag Scrubbing, Keyboard Roving & Optional Sound (Vue 3 + React 18/19)**:
+  - Added `scrub?: boolean` (enabled by default on `frosted-lens`, `ink-metaball`, `elastic-line`, `spotlight`, `split-island`) for 60fps finger/pointer drag scrubbing across slots while preserving metaball tail damping and cancel-on-return-to-origin behavior, plus `ArrowLeft` / `ArrowRight` / `Home` / `End` keyboard navigation and opt-in `sound?: boolean`.
+- **`UiNumberInput` Tactile Counter Variants (Vue 3 + React 18/19)**:
+  - Added `variant="default | capsule | flip | scrub"` (`capsule` collapses at floor/zero to a compact `+` pill; `flip` adds 3D split-flap digit motion; `scrub` enables horizontal drag-to-step with rubberband offset), `accelerate` (progressive long-press hold ramp), and opt-in `sound`.
+- **`UiSlider` Tactile Scale, Elastic & Detent Presets (Vue 3 + React 18/19)**:
+  - Added `variant="default | lens | elastic | detent"` (glass-refraction thumb + magnified active ticks, overscroll rubberband via `computeElasticStretch`, stepped detents), clickable `presets?: ReadonlyArray<{ value; label }>` stops (e.g. `0.5x / 1x / 1.5x / 2x`), and opt-in `sound`.
+- **`UiActionFeedbackButton` Hold-to-Confirm & Floating Edge-Snap Variants (Vue 3 + React 18/19)**:
+  - Extended `variant` with `"hold"` (60fps circular SVG progress ring hold-to-confirm over `holdDurationMs` with `Space`/`Enter` keyboard support), `"fab-extend"` (pill FAB extending to reveal label on hover/focus/expanded), and `"fab-snap"` (draggable FAB snapping magnetically to nearest horizontal edge with `edgeChange` / `onEdgeChange`), plus opt-in `sound`.
+- **Workshop Pattern Gallery, MCP & Verification**:
+  - Updated `#patterns` (`apps/catalog/src/PatternGallery.vue`), `PATTERN_FAMILIES` (`scripts/lib/ui-engine.mjs`), `skills/ai-design-system/references/variant-matrix.md`, unit/SSR tests (`tests/variant-matrix.test.mjs`, 150/150 passing), and Chromium Playwright interactive E2E (`tests/pattern-gallery.spec.ts` verifying live frosted-lens drag scrubbing, capsule expand, detent presets, and edge-snap toggling).
+
 ## [27.102.4] - 2027-01-02
 
 ### Added & Changed (Full-System 4 Orthogonal Axes × 8 Core Families Multi-Variant Architecture, `UiList`, `UiCollectionToolbar`, Workshop Pattern Gallery & MCP Archetype Recipes)

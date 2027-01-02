@@ -2,8 +2,11 @@
 import {
   BOTTOM_NAV_KINETIC_VARIANTS,
   computeBottomNavOrbitSlot,
+  computeBottomNavScrubPosition,
   inferBottomNavIconName,
   isKineticBottomNavVariant,
+  isScrubbableBottomNavVariant,
+  playTactileSound,
   type BottomNavKineticVariantId,
   type BottomNavKineticVariantMeta,
 } from "@ai-design-system/effects";
@@ -51,12 +54,16 @@ const props = withDefaults(
     secondaryItems?: ReadonlyArray<BottomNavSecondaryItem>;
     label?: string;
     scrim?: boolean;
+    scrub?: boolean;
+    sound?: boolean;
   }>(),
   {
     variant: "indicator",
     secondaryItems: () => [],
     label: "底部导航",
     scrim: false,
+    scrub: undefined,
+    sound: false,
   },
 );
 
@@ -71,8 +78,18 @@ const menuOpen = ref(false);
 const navRef = ref<HTMLElement>();
 const prevIndex = ref(0);
 const stepParity = ref<"a" | "b">("a");
+const scrubbing = ref(false);
+const scrubFloat = ref<number | null>(null);
+const scrubPreviewIndex = ref<number | null>(null);
+let scrubPointerId: number | null = null;
+let scrubStartX = 0;
+let scrubRect: DOMRect | null = null;
+let suppressClickUntil = 0;
 
 const isKinetic = computed(() => isKineticBottomNavVariant(props.variant));
+const canScrub = computed(() =>
+  props.scrub !== undefined ? props.scrub : isScrubbableBottomNavVariant(props.variant),
+);
 const gooFilterId = computed(() => `ui-bn-goo-${uid.replace(/[^a-zA-Z0-9_-]/g, "")}`);
 
 const activeIndex = computed(() => {
@@ -125,9 +142,98 @@ function showClassicIcon(item: BottomNavItem): boolean {
   return Boolean(item.icon || slots.icon);
 }
 
-function selectItem(item: BottomNavItem) {
+function selectItem(item: BottomNavItem, fromScrub = false) {
   if (item.disabled) return;
+  if (!fromScrub && Date.now() < suppressClickUntil) return;
+  const changed = model.value !== item.id;
   model.value = item.id;
+  if (props.sound && changed) {
+    playTactileSound("tap");
+  }
+}
+
+function findEnabledIndex(start: number, step: 1 | -1): number {
+  const len = props.items.length;
+  for (let i = 0; i < len; i++) {
+    const idx = (start + step * i + len) % len;
+    if (!props.items[idx]?.disabled) return idx;
+  }
+  return activeIndex.value;
+}
+
+function onTrackKeydown(event: KeyboardEvent) {
+  if (!props.items.length) return;
+  let targetIdx: number | null = null;
+  if (event.key === "ArrowRight") targetIdx = findEnabledIndex(activeIndex.value + 1, 1);
+  else if (event.key === "ArrowLeft") targetIdx = findEnabledIndex(activeIndex.value - 1, -1);
+  else if (event.key === "Home") targetIdx = findEnabledIndex(0, 1);
+  else if (event.key === "End") targetIdx = findEnabledIndex(props.items.length - 1, -1);
+  if (targetIdx === null || targetIdx === activeIndex.value) return;
+  const target = props.items[targetIdx];
+  if (!target) return;
+  event.preventDefault();
+  selectItem(target, true);
+}
+
+function onTrackPointerDown(event: PointerEvent) {
+  if (!canScrub.value || event.button !== 0 || props.items.length < 2) return;
+  const trackEl = event.currentTarget as HTMLElement | null;
+  if (!trackEl) return;
+  scrubPointerId = event.pointerId;
+  scrubStartX = event.clientX;
+  scrubRect = trackEl.getBoundingClientRect();
+  scrubPreviewIndex.value = activeIndex.value;
+}
+
+function onTrackPointerMove(event: PointerEvent) {
+  if (scrubPointerId === null || event.pointerId !== scrubPointerId || !scrubRect) return;
+  if (!scrubbing.value) {
+    if (Math.abs(event.clientX - scrubStartX) < 6) return;
+    scrubbing.value = true;
+    try {
+      (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointer capture.
+    }
+  }
+  const pos = computeBottomNavScrubPosition(
+    event.clientX,
+    scrubRect.left,
+    scrubRect.width,
+    props.items.length,
+  );
+  scrubFloat.value = pos.continuousIndex;
+  if (pos.nearestIndex !== scrubPreviewIndex.value && !props.items[pos.nearestIndex]?.disabled) {
+    scrubPreviewIndex.value = pos.nearestIndex;
+    if (props.sound) playTactileSound("snap");
+  }
+}
+
+function finishScrub(commit: boolean) {
+  const wasScrubbing = scrubbing.value;
+  const targetIdx = scrubPreviewIndex.value;
+  scrubPointerId = null;
+  scrubRect = null;
+  scrubbing.value = false;
+  scrubFloat.value = null;
+  scrubPreviewIndex.value = null;
+  if (wasScrubbing) {
+    suppressClickUntil = Date.now() + 250;
+    if (commit && targetIdx !== null && targetIdx !== activeIndex.value) {
+      const target = props.items[targetIdx];
+      if (target && !target.disabled) selectItem(target, true);
+    }
+  }
+}
+
+function onTrackPointerUp(event: PointerEvent) {
+  if (scrubPointerId === null || event.pointerId !== scrubPointerId) return;
+  finishScrub(true);
+}
+
+function onTrackPointerCancel(event: PointerEvent) {
+  if (scrubPointerId === null || event.pointerId !== scrubPointerId) return;
+  finishScrub(false);
 }
 
 function handleOutside(event: PointerEvent) {
@@ -159,12 +265,16 @@ onBeforeUnmount(() => {
     class="ui-bottom-nav"
     :data-variant="variant"
     :data-kinetic="isKinetic ? 'true' : undefined"
+    :data-scrubbable="canScrub ? 'true' : undefined"
+    :data-scrubbing="scrubbing ? 'true' : undefined"
+    :data-sound="sound ? 'true' : undefined"
     :data-scrim="scrim ? 'true' : undefined"
     :data-step="stepParity"
     :aria-label="label"
     :style="{
       '--ui-nav-count': String(Math.max(1, items.length)),
-      '--ui-nav-index': String(activeIndex),
+      '--ui-nav-index':
+        scrubbing && scrubFloat !== null ? scrubFloat.toFixed(3) : String(activeIndex),
       '--ui-nav-prev': String(prevIndex),
       '--ui-nav-span': String(Math.max(1, Math.abs(activeIndex - prevIndex))),
       '--ui-bn-center-slot': String(orbitCenterSlot),
@@ -213,7 +323,15 @@ onBeforeUnmount(() => {
     </template>
 
     <!-- 09 · split-island dual-island split & merge layout -->
-    <div v-if="variant === 'split-island'" class="ui-bottom-nav-track ui-bn-split-track">
+    <div
+      v-if="variant === 'split-island'"
+      class="ui-bottom-nav-track ui-bn-split-track"
+      @pointerdown="onTrackPointerDown"
+      @pointermove="onTrackPointerMove"
+      @pointerup="onTrackPointerUp"
+      @pointercancel="onTrackPointerCancel"
+      @keydown="onTrackKeydown"
+    >
       <div
         class="ui-bn-island-group"
         data-side="left"
@@ -316,7 +434,15 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Standard & remaining 9 kinetic variants track -->
-    <div v-else class="ui-bottom-nav-track">
+    <div
+      v-else
+      class="ui-bottom-nav-track"
+      @pointerdown="onTrackPointerDown"
+      @pointermove="onTrackPointerMove"
+      @pointerup="onTrackPointerUp"
+      @pointercancel="onTrackPointerCancel"
+      @keydown="onTrackKeydown"
+    >
       <!-- Classic indicator bar -->
       <span
         v-if="variant === 'indicator' && items.length"
@@ -372,6 +498,7 @@ onBeforeUnmount(() => {
           }"
           :data-bm-hue="variant === 'drawer-bookmark' ? String(idx % 5) : undefined"
           :data-orbit-dist="variant === 'orbit-center' ? String(orbitDistFor(idx)) : undefined"
+          :data-scrub-target="scrubbing && scrubPreviewIndex === idx ? 'true' : undefined"
           :style="
             variant === 'orbit-center'
               ? { '--ui-bn-slot': String(orbitSlotFor(idx)) }

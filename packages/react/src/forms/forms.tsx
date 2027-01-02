@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { computeHoldRepeatDelay, playTactileSound } from "@ai-design-system/effects";
 import { classes, useUiPortalThemeProps } from "../primitives/primitives.js";
 
 export interface UiOption {
@@ -899,6 +900,9 @@ export interface UiNumberInputProps {
   readOnly?: boolean;
   required?: boolean;
   size?: "sm" | "md" | "lg";
+  variant?: "default" | "capsule" | "flip" | "scrub";
+  accelerate?: boolean;
+  sound?: boolean;
   className?: string;
 }
 
@@ -938,6 +942,9 @@ export function UiNumberInput({
   readOnly = false,
   required = false,
   size = "md",
+  variant = "default",
+  accelerate = true,
+  sound = false,
   className,
 }: UiNumberInputProps) {
   const [internal, setInternal] = useState<number | undefined>(defaultValue);
@@ -948,6 +955,9 @@ export function UiNumberInput({
   );
 
   function commitNumber(next: number | undefined) {
+    if (next !== current && sound) {
+      playTactileSound("tap");
+    }
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   }
@@ -993,13 +1003,22 @@ export function UiNumberInput({
     rollTimerRef.current = window.setTimeout(() => setRoll(undefined), 420);
   }, [current]);
 
-  // 长按连发：按下先走一步，380ms 后以 70ms 间隔连发，松开/离开即停。
+  // 长按渐进加速连发：按下先走一步，380ms 后按 computeHoldRepeatDelay 渐进加速（140ms→85ms→50ms→30ms）。
   const holdTimersRef = useRef<{ delay?: number; repeat?: number }>({});
   const stepByRef = useRef(stepBy);
   stepByRef.current = stepBy;
+  const [scrubbing, setScrubbing] = useState(false);
+  const [scrubOffset, setScrubOffset] = useState(0);
+  const scrubRef = useRef<{ pointerId: number | null; anchorX: number }>({
+    pointerId: null,
+    anchorX: 0,
+  });
+  const isCapsuleCollapsed =
+    variant === "capsule" && (current === undefined || current <= (min ?? 0));
+
   function stopHold() {
     window.clearTimeout(holdTimersRef.current.delay);
-    window.clearInterval(holdTimersRef.current.repeat);
+    window.clearTimeout(holdTimersRef.current.repeat);
     holdTimersRef.current = {};
   }
   useEffect(() => stopHold, []);
@@ -1009,12 +1028,15 @@ export function UiNumberInput({
         if (event.button !== 0) return;
         stepBy(delta);
         stopHold();
-        holdTimersRef.current.delay = window.setTimeout(() => {
-          holdTimersRef.current.repeat = window.setInterval(
-            () => stepByRef.current(delta),
-            70,
-          );
-        }, 380);
+        let count = 0;
+        const tick = (waitMs: number) => {
+          holdTimersRef.current.repeat = window.setTimeout(() => {
+            stepByRef.current(delta);
+            count += 1;
+            tick(accelerate ? computeHoldRepeatDelay(count) : 70);
+          }, waitMs);
+        };
+        holdTimersRef.current.delay = window.setTimeout(() => tick(accelerate ? computeHoldRepeatDelay(0) : 70), 380);
       },
       onPointerUp: stopHold,
       onPointerLeave: stopHold,
@@ -1026,19 +1048,59 @@ export function UiNumberInput({
     };
   }
 
+  function onScrubPointerDown(event: ReactPointerEvent<HTMLInputElement>) {
+    if (variant !== "scrub" || disabled || readOnly || event.button !== 0) return;
+    scrubRef.current = { pointerId: event.pointerId, anchorX: event.clientX };
+    setScrubbing(true);
+    setScrubOffset(0);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointer capture.
+    }
+  }
+
+  function onScrubPointerMove(event: ReactPointerEvent<HTMLInputElement>) {
+    if (scrubRef.current.pointerId === null || event.pointerId !== scrubRef.current.pointerId) return;
+    const dx = event.clientX - scrubRef.current.anchorX;
+    const threshold = 18;
+    const steps = Math.trunc(dx / threshold);
+    if (steps !== 0) {
+      stepByRef.current(steps * step);
+      scrubRef.current.anchorX += steps * threshold;
+    }
+    const rem = event.clientX - scrubRef.current.anchorX;
+    setScrubOffset(Math.max(-10, Math.min(10, rem * 0.45)));
+  }
+
+  function stopScrub() {
+    scrubRef.current.pointerId = null;
+    setScrubbing(false);
+    setScrubOffset(0);
+  }
+
   return (
     <UiField label={label} hint={hint} error={error} required={required}>
       {(field) => (
         <div
           className={classes("ui-number-input", className)}
           data-size={size}
+          data-variant={variant !== "default" ? variant : undefined}
+          data-collapsed={isCapsuleCollapsed ? "true" : undefined}
+          data-scrubbing={scrubbing ? "true" : undefined}
+          data-sound={sound ? "true" : undefined}
           data-roll={roll}
           data-invalid={field.invalid || undefined}
           data-disabled={disabled || undefined}
+          style={
+            variant === "scrub"
+              ? ({ "--ui-num-scrub-x": `${scrubOffset.toFixed(1)}px` } as CSSProperties)
+              : undefined
+          }
         >
           <button
             type="button"
-            className="ui-number-step"
+            className="ui-number-step ui-number-dec"
             aria-label={`减少${label}`}
             disabled={
               disabled ||
@@ -1077,6 +1139,10 @@ export function UiNumberInput({
                 .join(" ") || undefined
             }
             value={focused ? draft : formatted}
+            onPointerDown={onScrubPointerDown}
+            onPointerMove={onScrubPointerMove}
+            onPointerUp={stopScrub}
+            onPointerCancel={stopScrub}
             onFocus={() => {
               setFocused(true);
               setDraft(current === undefined ? "" : String(current));
@@ -1130,7 +1196,7 @@ export function UiNumberInput({
           )}
           <button
             type="button"
-            className="ui-number-step"
+            className="ui-number-step ui-number-inc"
             aria-label={`增加${label}`}
             disabled={
               disabled ||

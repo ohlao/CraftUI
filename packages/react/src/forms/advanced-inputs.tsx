@@ -11,6 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { computeElasticStretch, playTactileSound } from "@ai-design-system/effects";
 import { classes, UiButton } from "../primitives/primitives.js";
 import type { UiOption } from "./forms.js";
 
@@ -465,6 +466,11 @@ export function UiJsonEditorField({
   );
 }
 
+export interface UiSliderPreset {
+  value: number;
+  label: string;
+}
+
 export interface UiSliderProps {
   label: string;
   value?: ReadonlyArray<number>;
@@ -481,6 +487,9 @@ export interface UiSliderProps {
   tickLabels?: boolean;
   showScale?: boolean;
   bubble?: boolean;
+  variant?: "default" | "lens" | "elastic" | "detent";
+  presets?: ReadonlyArray<UiSliderPreset>;
+  sound?: boolean;
   formatValue?: (value: number) => string;
   className?: string;
 }
@@ -512,6 +521,9 @@ export function UiSlider({
   tickLabels = false,
   showScale = false,
   bubble = true,
+  variant = "default",
+  presets,
+  sound = false,
   formatValue,
   className,
 }: UiSliderProps) {
@@ -519,10 +531,14 @@ export function UiSlider({
   const values = value !== undefined ? [...value] : internal;
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<number | null>(null);
+  const [elasticX, setElasticX] = useState(0);
   const format = (v: number) => (formatValue ? formatValue(v) : `${v}${unit}`);
   const pct = (v: number) => ((v - min) / (max - min || 1)) * 100;
 
   function commit(next: number[], final = false) {
+    if (sound && next.join(",") !== values.join(",")) {
+      playTactileSound("snap");
+    }
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
     if (final) onCommit?.(next);
@@ -569,12 +585,19 @@ export function UiSlider({
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (dragging === null || disabled) return;
     setThumb(dragging, valueFromPointer(event.clientX));
+    if (variant === "elastic") {
+      const rect = trackRef.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        setElasticX(computeElasticStretch(event.clientX, rect.left, rect.right));
+      }
+    }
   }
   function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
     if (dragging === null) return;
     const next = setThumb(dragging, valueFromPointer(event.clientX), true);
     void next;
     setDragging(null);
+    if (elasticX !== 0) setElasticX(0);
   }
   function onThumbKeyDown(
     event: ReactKeyboardEvent<HTMLSpanElement>,
@@ -616,7 +639,16 @@ export function UiSlider({
       : pct(values[0] ?? min);
 
   return (
-    <div className={classes("ui-field ui-slider-field", className)}>
+    <div
+      className={classes("ui-field ui-slider-field", className)}
+      data-variant={variant !== "default" ? variant : undefined}
+      data-sound={sound ? "true" : undefined}
+      style={
+        variant === "elastic"
+          ? ({ "--ui-slider-elastic-x": `${elasticX.toFixed(1)}px` } as CSSProperties)
+          : undefined
+      }
+    >
       <div className="ui-progress-label">
         <span>{label}</span>
         <output>{values.map(format).join(" – ")}</output>
@@ -624,11 +656,15 @@ export function UiSlider({
       <div className="ui-slider-wrap">
         <div
           className="ui-slider"
+          data-variant={variant !== "default" ? variant : undefined}
           data-disabled={disabled || undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => setDragging(null)}
+          onPointerCancel={() => {
+            setDragging(null);
+            setElasticX(0);
+          }}
         >
           <div ref={trackRef} className="ui-slider-track">
             <div
@@ -698,6 +734,29 @@ export function UiSlider({
           <div className="ui-slider-scale" aria-hidden="true">
             <span>{format(min)}</span>
             <span>{format(max)}</span>
+          </div>
+        ) : null}
+        {presets?.length ? (
+          <div className="ui-slider-presets" role="group" aria-label={`${label} 快捷挡位`}>
+            {presets.map((p) => {
+              const clamped = Math.min(max, Math.max(min, p.value));
+              const active = values[values.length - 1] === clamped;
+              return (
+                <button
+                  key={p.value}
+                  type="button"
+                  className="ui-slider-preset"
+                  aria-pressed={active}
+                  disabled={disabled}
+                  onClick={() => {
+                    const next = values.length > 1 ? [values[0], clamped] : [clamped];
+                    commit(next, true);
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
         ) : null}
         {name

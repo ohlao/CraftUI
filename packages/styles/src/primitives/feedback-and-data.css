@@ -882,6 +882,56 @@
   font-size: var(--ui-font-caption);
   font-variant-numeric: tabular-nums;
 }
+.ui-slider-field[data-variant="lens"] .ui-slider-thumb {
+  border: 1px solid color-mix(in srgb, var(--ui-lg-specular, var(--ui-surface)) 72%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-surface) 58%, transparent);
+  -webkit-backdrop-filter: blur(var(--ui-blur-sm)) saturate(1.85);
+  backdrop-filter: blur(var(--ui-blur-sm)) saturate(1.85);
+}
+.ui-slider-field[data-variant="lens"] .ui-slider-tick[data-active="true"] {
+  transform: translateX(-50%) scaleY(1.65);
+  background: var(--ui-accent);
+}
+.ui-slider-field[data-variant="elastic"] .ui-slider-track {
+  transform: translateX(var(--ui-slider-elastic-x, 0px));
+  transition: transform var(--ui-normal) var(--ui-ease-premium), height var(--ui-fast) var(--ui-ease-premium);
+}
+.ui-slider-field[data-variant="detent"] .ui-slider-tick {
+  border-radius: var(--ui-radius-pill);
+  transition: transform var(--ui-fast) var(--ui-ease-premium), background-color var(--ui-fast) var(--ui-ease-premium);
+}
+.ui-slider-field[data-variant="detent"] .ui-slider-tick[data-active="true"] {
+  transform: translateX(-50%) scale(1.4);
+  background: var(--ui-accent);
+}
+.ui-slider-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-15);
+  margin-top: var(--ui-space-2);
+}
+.ui-slider-preset {
+  padding: var(--ui-space-05) var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--ui-fast) var(--ui-ease-premium), border-color var(--ui-fast) var(--ui-ease-premium), color var(--ui-fast) var(--ui-ease-premium);
+}
+.ui-slider-preset:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  color: var(--ui-text);
+}
+.ui-slider-preset[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-weight: 600;
+}
 
 /* Wave 1 Alert & Progress variants and sizes */
 .ui-alert[data-variant="outline"] {

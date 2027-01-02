@@ -8,15 +8,20 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import {
   BOTTOM_NAV_KINETIC_VARIANTS,
   computeBottomNavOrbitSlot,
+  computeBottomNavScrubPosition,
   findZeroResultSuggestions,
   inferBottomNavIconName,
   isKineticBottomNavVariant,
+  isScrubbableBottomNavVariant,
+  playTactileSound,
   type BottomNavKineticVariantId,
   type BottomNavKineticVariantMeta,
 } from "@ai-design-system/effects";
@@ -572,6 +577,8 @@ export interface UiBottomNavProps {
   secondaryItems?: ReadonlyArray<BottomNavSecondaryItem>;
   label?: string;
   scrim?: boolean;
+  scrub?: boolean;
+  sound?: boolean;
   renderIcon?: (item: BottomNavItem, active: boolean) => ReactNode;
   onPrimaryAction?: () => void;
   onSelectSecondary?: (id: string) => void;
@@ -588,6 +595,8 @@ export function UiBottomNav({
   secondaryItems = [],
   label = "底部导航",
   scrim = false,
+  scrub,
+  sound = false,
   renderIcon,
   onPrimaryAction,
   onSelectSecondary,
@@ -604,8 +613,20 @@ export function UiBottomNav({
   });
   const navRef = useRef<HTMLElement>(null);
   const lastIndexRef = useRef<number>(-1);
+  const [scrubbing, setScrubbing] = useState(false);
+  const [scrubFloat, setScrubFloat] = useState<number | null>(null);
+  const [scrubPreviewIndex, setScrubPreviewIndex] = useState<number | null>(null);
+  const scrubRef = useRef<{
+    pointerId: number | null;
+    startX: number;
+    rect: DOMRect | null;
+    active: boolean;
+    preview: number | null;
+    suppressUntil: number;
+  }>({ pointerId: null, startX: 0, rect: null, active: false, preview: null, suppressUntil: 0 });
   const resolvedValue = value !== undefined ? value : internalValue;
   const isKinetic = isKineticBottomNavVariant(variant);
+  const canScrub = scrub !== undefined ? scrub : isScrubbableBottomNavVariant(variant);
   const gooFilterId = `ui-bn-goo-${uid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const activeIndex = useMemo(() => {
@@ -639,10 +660,108 @@ export function UiBottomNav({
     };
   }, [menuOpen]);
 
-  function selectItem(item: BottomNavItem) {
+  function selectItem(item: BottomNavItem, fromScrub = false) {
     if (item.disabled) return;
+    if (!fromScrub && Date.now() < scrubRef.current.suppressUntil) return;
+    const changed = resolvedValue !== item.id;
     if (value === undefined) setInternalValue(item.id);
     onValueChange?.(item.id);
+    if (sound && changed) {
+      playTactileSound("tap");
+    }
+  }
+
+  function findEnabledIndex(start: number, step: 1 | -1): number {
+    const len = items.length;
+    for (let i = 0; i < len; i++) {
+      const idx = (start + step * i + len) % len;
+      if (!items[idx]?.disabled) return idx;
+    }
+    return activeIndex;
+  }
+
+  function onTrackKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!items.length) return;
+    let targetIdx: number | null = null;
+    if (event.key === "ArrowRight") targetIdx = findEnabledIndex(activeIndex + 1, 1);
+    else if (event.key === "ArrowLeft") targetIdx = findEnabledIndex(activeIndex - 1, -1);
+    else if (event.key === "Home") targetIdx = findEnabledIndex(0, 1);
+    else if (event.key === "End") targetIdx = findEnabledIndex(items.length - 1, -1);
+    if (targetIdx === null || targetIdx === activeIndex) return;
+    const target = items[targetIdx];
+    if (!target) return;
+    event.preventDefault();
+    selectItem(target, true);
+  }
+
+  function onTrackPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!canScrub || event.button !== 0 || items.length < 2) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    scrubRef.current = {
+      ...scrubRef.current,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      rect,
+      active: false,
+      preview: activeIndex,
+    };
+  }
+
+  function onTrackPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const state = scrubRef.current;
+    if (state.pointerId === null || event.pointerId !== state.pointerId || !state.rect) return;
+    if (!state.active) {
+      if (Math.abs(event.clientX - state.startX) < 6) return;
+      state.active = true;
+      setScrubbing(true);
+      try {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ignore synthetic events without active pointer capture.
+      }
+    }
+    const pos = computeBottomNavScrubPosition(
+      event.clientX,
+      state.rect.left,
+      state.rect.width,
+      items.length,
+    );
+    setScrubFloat(pos.continuousIndex);
+    if (pos.nearestIndex !== state.preview && !items[pos.nearestIndex]?.disabled) {
+      state.preview = pos.nearestIndex;
+      setScrubPreviewIndex(pos.nearestIndex);
+      if (sound) playTactileSound("snap");
+    }
+  }
+
+  function finishScrub(commit: boolean) {
+    const state = scrubRef.current;
+    const wasScrubbing = state.active;
+    const targetIdx = state.preview;
+    state.pointerId = null;
+    state.rect = null;
+    state.active = false;
+    state.preview = null;
+    setScrubbing(false);
+    setScrubFloat(null);
+    setScrubPreviewIndex(null);
+    if (wasScrubbing) {
+      state.suppressUntil = Date.now() + 250;
+      if (commit && targetIdx !== null && targetIdx !== activeIndex) {
+        const target = items[targetIdx];
+        if (target && !target.disabled) selectItem(target, true);
+      }
+    }
+  }
+
+  function onTrackPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    if (scrubRef.current.pointerId === null || event.pointerId !== scrubRef.current.pointerId) return;
+    finishScrub(true);
+  }
+
+  function onTrackPointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+    if (scrubRef.current.pointerId === null || event.pointerId !== scrubRef.current.pointerId) return;
+    finishScrub(false);
   }
 
   const isItemActive = (item: BottomNavItem, idx: number) =>
@@ -694,13 +813,17 @@ export function UiBottomNav({
       className={classes("ui-bottom-nav", className)}
       data-variant={variant}
       data-kinetic={isKinetic ? "true" : undefined}
+      data-scrubbable={canScrub ? "true" : undefined}
+      data-scrubbing={scrubbing ? "true" : undefined}
+      data-sound={sound ? "true" : undefined}
       data-scrim={scrim ? "true" : undefined}
       data-step={stepState.parity}
       aria-label={label}
       style={
         {
           "--ui-nav-count": String(Math.max(1, items.length)),
-          "--ui-nav-index": String(activeIndex),
+          "--ui-nav-index":
+            scrubbing && scrubFloat !== null ? scrubFloat.toFixed(3) : String(activeIndex),
           "--ui-nav-prev": String(stepState.prev),
           "--ui-nav-span": String(Math.max(1, Math.abs(activeIndex - stepState.prev))),
           "--ui-bn-center-slot": String(orbitCenterSlot),
@@ -736,7 +859,14 @@ export function UiBottomNav({
       ) : null}
 
       {variant === "split-island" ? (
-        <div className="ui-bottom-nav-track ui-bn-split-track">
+        <div
+          className="ui-bottom-nav-track ui-bn-split-track"
+          onPointerDown={onTrackPointerDown}
+          onPointerMove={onTrackPointerMove}
+          onPointerUp={onTrackPointerUp}
+          onPointerCancel={onTrackPointerCancel}
+          onKeyDown={onTrackKeyDown}
+        >
           <div className="ui-bn-island-group" data-side="left" data-empty={leftIsland.length === 0 ? "true" : undefined} style={{ "--ui-bn-group-count": String(leftIsland.length) } as CSSProperties}>
             {leftIsland.map((item, idx) => renderSplitBtn(item, idx, false))}
           </div>
@@ -752,7 +882,14 @@ export function UiBottomNav({
           </div>
         </div>
       ) : (
-        <div className="ui-bottom-nav-track">
+        <div
+          className="ui-bottom-nav-track"
+          onPointerDown={onTrackPointerDown}
+          onPointerMove={onTrackPointerMove}
+          onPointerUp={onTrackPointerUp}
+          onPointerCancel={onTrackPointerCancel}
+          onKeyDown={onTrackKeyDown}
+        >
           {variant === "indicator" && items.length ? <span className="ui-bottom-nav-indicator-line" aria-hidden="true" /> : null}
           {variant === "elastic-line" && items.length ? <span className="ui-bn-elastic-bar" aria-hidden="true"><i className="ui-bn-elastic-pill" /></span> : null}
           {variant === "frosted-lens" && items.length ? <span className="ui-bn-lens" aria-hidden="true" /> : null}
@@ -774,6 +911,7 @@ export function UiBottomNav({
                   className={classes("ui-bottom-nav-item", variant === "grouped" && items.length > 1 && idx === items.length - 1 ? "ui-bottom-nav-trail" : undefined)}
                   data-bm-hue={variant === "drawer-bookmark" ? String(idx % 5) : undefined}
                   data-orbit-dist={orbit ? String(orbit.dist) : undefined}
+                  data-scrub-target={scrubbing && scrubPreviewIndex === idx ? "true" : undefined}
                   style={orbit ? ({ "--ui-bn-slot": String(orbit.slot) } as CSSProperties) : undefined}
                   aria-current={active ? "page" : undefined}
                   disabled={item.disabled}
